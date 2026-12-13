@@ -1,0 +1,15 @@
+// Design-time configuration. These values are NOT emitted as CSS on their own.
+
+// Breakpoints — mobile-first (min-width) scale, kept in sync with the runtime
+// tokens in base/_tokens.scss.
+$breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 992px,
+  'xl': 1200px,
+  'xxl': 1400px,
+) !default;
+
+// Page container limits.
+$container-max-width: 1200px !default;
+$container-padding-inline: 16px !default;

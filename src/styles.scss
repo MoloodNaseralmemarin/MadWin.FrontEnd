@@ -1,0 +1,13 @@
+// Global stylesheet.
+//
+// Follows a simplified 7-1 architecture:
+//   abstracts  – variables and mixins (produce no CSS output)
+//   base       – design tokens, reset and typography
+//   components – shared component styles (filled in as components are built)
+//   utilities  – small, single-purpose helper classes
+//
+// Component-scoped styles live next to their Angular components.
+@use 'styles/abstracts';
+@use 'styles/base';
+@use 'styles/components';
+@use 'styles/utilities';
