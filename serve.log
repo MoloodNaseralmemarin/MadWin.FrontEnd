@@ -1,0 +1,96 @@
+> Building...
+√ Building...
+Initial chunk files | Names         |  Raw size
+main.js             | main          | 122.17 kB | 
+styles.css          | styles        |  58.95 kB | 
+chunk-YRRPTKO2.js   | -             |  21.68 kB | 
+chunk-6JKSWAN4.js   | -             |   8.23 kB | 
+chunk-PVGG4AFG.js   | -             |   6.31 kB | 
+
+                    | Initial total | 217.35 kB
+
+Lazy chunk files    | Names         |  Raw size
+chunk-7HVTUIAP.js   | home          |  48.38 kB | 
+chunk-TKH4LRSI.js   | register      |  32.38 kB | 
+chunk-GSJ7JVJ5.js   | products      |  32.32 kB | 
+chunk-JEJMVWRN.js   | cart          |  26.88 kB | 
+chunk-5XUOXU66.js   | categories    |  22.73 kB | 
+chunk-BGE4LKCV.js   | login         |  21.72 kB | 
+chunk-VZSDK6DM.js   | -             |  15.91 kB | 
+chunk-SCU2R7F6.js   | not-found     |   6.37 kB | 
+
+Application bundle generation complete. [7.349 seconds] - 2026-12-15T08:57:07.946Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4300[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names         |  Raw size
+main.js             | main          | 122.17 kB | 
+styles.css          | styles        |  58.95 kB | 
+chunk-YRRPTKO2.js   | -             |  21.68 kB | 
+chunk-6JKSWAN4.js   | -             |   8.23 kB | 
+chunk-PVGG4AFG.js   | -             |   6.31 kB | 
+
+                    | Initial total | 217.35 kB
+
+Lazy chunk files    | Names         |  Raw size
+chunk-7HVTUIAP.js   | home          |  48.38 kB | 
+chunk-TKH4LRSI.js   | register      |  32.38 kB | 
+chunk-GSJ7JVJ5.js   | products      |  32.32 kB | 
+chunk-JEJMVWRN.js   | cart          |  26.88 kB | 
+chunk-5XUOXU66.js   | categories    |  22.73 kB | 
+chunk-BGE4LKCV.js   | login         |  21.72 kB | 
+chunk-VZSDK6DM.js   | -             |  15.91 kB | 
+chunk-SCU2R7F6.js   | not-found     |   6.37 kB | 
+
+Application bundle generation complete. [5.599 seconds] - 2026-12-15T09:29:42.272Z
+
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names      |  Raw size
+main.js             | main       | 122.17 kB | 
+chunk-26HHMTOF.js   | -          |  22.36 kB | 
+
+Lazy chunk files    | Names      |  Raw size
+chunk-2QEUCHCY.js   | home       |  48.38 kB | 
+chunk-HOT4X2SP.js   | products   |  32.32 kB | 
+chunk-C52FPUV5.js   | categories |  22.73 kB | 
+
+Application bundle generation complete. [2.519 seconds] - 2026-12-15T09:31:03.232Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names      |  Raw size
+main.js             | main       | 122.17 kB | 
+chunk-MWHY5BTM.js   | -          |  22.67 kB | 
+
+Lazy chunk files    | Names      |  Raw size
+chunk-NNXKE6Y6.js   | home       |  48.38 kB | 
+chunk-3MMIKTTV.js   | products   |  32.32 kB | 
+chunk-A3QJGRAS.js   | categories |  22.73 kB | 
+
+Application bundle generation complete. [1.028 seconds] - 2026-12-15T09:33:35.031Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names  |  Raw size
+main.js             | main   | 121.47 kB | 
+styles.css          | styles |  59.34 kB | 
+
+Application bundle generation complete. [2.313 seconds] - 2026-12-15T09:36:14.168Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names  |  Raw size
+main.js             | main   | 121.78 kB | 
+styles.css          | styles |  59.46 kB | 
+
+Application bundle generation complete. [2.043 seconds] - 2026-12-15T09:38:09.910Z
+
+Page reload sent to client(s).
