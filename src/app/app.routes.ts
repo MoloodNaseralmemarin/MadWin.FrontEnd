@@ -1,7 +1,14 @@
 import { Routes } from '@angular/router';
 
 import { MainLayout } from './layouts/main-layout/main-layout';
+import { AuthLayout } from './layouts/auth-layout/auth-layout';
 
+/**
+ * Application routes.
+ *
+ * Storefront pages share the MainLayout shell; the authentication pages use
+ * the AuthLayout. Every feature page is lazy-loaded.
+ */
 export const routes: Routes = [
   {
     path: '',
@@ -9,30 +16,57 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
+        loadComponent: () => import('./features/home/home').then((m) => m.HomeComponent),
+        title: 'مدوین | فروشگاه اینترنتی پرده',
       },
       {
         path: 'products',
-        loadChildren: () => import('./features/products/products.routes').then((m) => m.PRODUCTS_ROUTES),
+        loadComponent: () => import('./features/products/products').then((m) => m.ProductsPage),
+        title: 'محصولات | مدوین',
+      },
+      {
+        path: 'products/:slug',
+        loadComponent: () => import('./features/products/products').then((m) => m.ProductsPage),
+        title: 'جزئیات محصول | مدوین',
       },
       {
         path: 'categories',
-        loadChildren: () => import('./features/categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
+        loadComponent: () =>
+          import('./features/categories/categories').then((m) => m.CategoriesPage),
+        title: 'دسته‌بندی‌ها | مدوین',
+      },
+      {
+        path: 'categories/:slug',
+        loadComponent: () =>
+          import('./features/categories/categories').then((m) => m.CategoriesPage),
+        title: 'دسته‌بندی | مدوین',
       },
       {
         path: 'cart',
-        loadChildren: () => import('./features/cart/cart.routes').then((m) => m.CART_ROUTES),
+        loadComponent: () => import('./features/cart/cart').then((m) => m.CartPage),
+        title: 'سبد خرید | مدوین',
       },
       {
-        path: 'account',
-        loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+        path: 'auth',
+        component: AuthLayout,
+        children: [
+          {
+            path: 'login',
+            loadComponent: () => import('./features/auth/login').then((m) => m.LoginPage),
+            title: 'ورود | مدوین',
+          },
+          {
+            path: 'register',
+            loadComponent: () => import('./features/auth/register').then((m) => m.RegisterPage),
+            title: 'ثبت‌نام | مدوین',
+          },
+        ],
       },
       {
         path: '**',
         loadComponent: () =>
-          import('./shared/components/placeholder/placeholder').then((m) => m.Placeholder),
+          import('./features/not-found/not-found').then((m) => m.NotFoundPage),
         title: 'صفحه یافت نشد | مدوین',
-        data: { heading: 'صفحه یافت نشد' },
       },
     ],
   },
