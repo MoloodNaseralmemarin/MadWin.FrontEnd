@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AppConstants } from '../../../core/constants/app.constants';
-import { CatalogService, MenuNode } from '../../../core/services/catalog.service';
+import { CategoryMenuService } from '../../../core/services/category-menu.service';
 import { CartService } from '../../../core/services/cart.service';
 import { IconComponent } from '../icon/icon.component';
 
@@ -11,11 +11,10 @@ import { IconComponent } from '../icon/icon.component';
  * Sticky storefront header: brand, primary nav, category menu, search,
  * cart badge and authentication entry points.
  *
- * The category menu is a wide two-column panel laid out horizontally: the
- * roots sit side by side as sections, their children as columns, leaves as
- * compact rows beneath — everything visible at a glance, no vertical
- * scrolling, regardless of how many categories exist. The mobile drawer
- * uses the same tree as a straightforward nested list.
+ * The category menu is the live list served by `/api/categories/menu` —
+ * ready-made categories only, each rendered as a single named link in
+ * `displayOrder`. Desktop opens them in a compact dropdown panel, mobile in
+ * a nested section of the drawer.
  */
 @Component({
   selector: 'app-header',
@@ -96,7 +95,7 @@ import { IconComponent } from '../icon/icon.component';
             محصولات
           </a>
 
-          <!-- Categories mega panel -->
+          <!-- Categories dropdown -->
           <div class="group relative">
             <button
               type="button"
@@ -108,50 +107,20 @@ import { IconComponent } from '../icon/icon.component';
               <app-icon name="chevron-down" [size]="15" />
             </button>
             <div
-              class="invisible absolute right-0 top-full z-50 w-[34rem] rounded-2xl border border-ink-200 bg-white p-3 opacity-0 shadow-[var(--shadow-lift)] transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+              class="invisible absolute right-0 top-full z-50 w-60 rounded-2xl border border-ink-200 bg-white p-2 opacity-0 shadow-[var(--shadow-lift)] transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
             >
-              <!-- Root sections side by side -->
-              <ul class="grid grid-cols-2 gap-x-4 gap-y-5" role="list">
-                @for (node of menu; track node.category.id) {
-                  <li class="flex min-w-0 flex-col gap-2.5">
-                    <!-- Section heading -->
+              <ul class="flex flex-col" role="list">
+                @for (item of menuItems(); track item.id) {
+                  <li>
                     <a
-                      [routerLink]="['/categories', node.category.slug]"
-                      class="group/head inline-flex w-fit items-center gap-1.5 text-sm font-extrabold text-ink-900 transition-colors hover:text-brand-700"
+                      [routerLink]="['/categories', item.slug]"
+                      class="block rounded-lg px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
                     >
-                      <span class="h-4 w-1 rounded-full bg-brand-600"></span>
-                      {{ node.category.name }}
+                      {{ item.title }}
                     </a>
-                    <!-- Columns of this section's children -->
-                    @if (node.children.length) {
-                      <ul class="grid grid-cols-2 gap-x-3" role="list">
-                        @for (child of node.children; track child.category.id) {
-                          <li class="flex min-w-0 flex-col gap-1">
-                            <a
-                              [routerLink]="['/categories', child.category.slug]"
-                              class="w-fit rounded-md text-[13px] font-bold text-brand-700 transition-colors hover:text-brand-800"
-                            >
-                              {{ child.category.name }}
-                            </a>
-                            @if (child.children.length) {
-                              <ul class="flex flex-col" role="list">
-                                @for (leaf of child.children; track leaf.category.id) {
-                                  <li>
-                                    <a
-                                      [routerLink]="['/categories', leaf.category.slug]"
-                                      class="block rounded-lg px-2 py-1 text-[12.5px] leading-relaxed text-ink-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
-                                    >
-                                      {{ leaf.category.name }}
-                                    </a>
-                                  </li>
-                                }
-                              </ul>
-                            }
-                          </li>
-                        }
-                      </ul>
-                    }
                   </li>
+                } @empty {
+                  <li class="px-3 py-2 text-xs text-ink-400">در حال بارگذاری دسته‌بندی‌ها…</li>
                 }
               </ul>
             </div>
@@ -276,47 +245,19 @@ import { IconComponent } from '../icon/icon.component';
                 دسته‌بندی‌ها
               </p>
               <ul role="list">
-                @for (node of menu; track node.category.id) {
+                @for (item of menuItems(); track item.id) {
                   <li>
                     <a
-                      [routerLink]="['/categories', node.category.slug]"
+                      [routerLink]="['/categories', item.slug]"
                       (click)="menuOpen = false"
                       class="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-ink-900 transition-colors hover:bg-ink-100"
                     >
                       <span class="h-4 w-1 rounded-full bg-brand-600"></span>
-                      {{ node.category.name }}
+                      {{ item.title }}
                     </a>
-                    @if (node.children.length) {
-                      <ul class="pr-6" role="list">
-                        @for (child of node.children; track child.category.id) {
-                          <li>
-                            <a
-                              [routerLink]="['/categories', child.category.slug]"
-                              (click)="menuOpen = false"
-                              class="block rounded-lg px-4 py-2 text-[13px] font-bold text-brand-700 transition-colors hover:bg-ink-100"
-                            >
-                              {{ child.category.name }}
-                            </a>
-                            @if (child.children.length) {
-                              <ul class="pr-4" role="list">
-                                @for (leaf of child.children; track leaf.category.id) {
-                                  <li>
-                                    <a
-                                      [routerLink]="['/categories', leaf.category.slug]"
-                                      (click)="menuOpen = false"
-                                      class="block rounded-lg px-4 py-1.5 text-xs text-ink-500 transition-colors hover:bg-ink-100"
-                                    >
-                                      {{ leaf.category.name }}
-                                    </a>
-                                  </li>
-                                }
-                              </ul>
-                            }
-                          </li>
-                        }
-                      </ul>
-                    }
                   </li>
+                } @empty {
+                  <li class="px-4 py-2.5 text-xs text-ink-400">در حال بارگذاری دسته‌بندی‌ها…</li>
                 }
               </ul>
             </div>
@@ -345,7 +286,7 @@ import { IconComponent } from '../icon/icon.component';
 })
 export class HeaderComponent {
   protected readonly cart = inject(CartService);
-  private readonly catalog = inject(CatalogService);
+  private readonly categoryMenu = inject(CategoryMenuService);
 
   /** Fired when the cart icon should open the drawer owned by the layout. */
   @Output() readonly cartClick = new EventEmitter<void>();
@@ -353,14 +294,21 @@ export class HeaderComponent {
   /** Store display name. */
   protected readonly appName = AppConstants.appName;
 
-  /** Category tree for the desktop panel and the mobile menu. */
-  protected readonly menu: MenuNode[] = this.catalog.menuTree();
+  /**
+   * Category menu from the backend — ready-made categories only, in
+   * `displayOrder`. Fetched once on first header render.
+   */
+  protected readonly menuItems = this.categoryMenu.items;
 
   /** Mobile drawer state. */
   protected menuOpen = false;
 
   /** Search box value. */
   protected query = '';
+
+  constructor() {
+    this.categoryMenu.load();
+  }
 
   /** Units in the cart — reactively drives the header badge. */
   get count(): number {
