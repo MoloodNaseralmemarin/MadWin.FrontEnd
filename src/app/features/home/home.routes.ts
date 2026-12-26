@@ -1,12 +1,10 @@
-import { Routes } from '@angular/router';
-
-import { Placeholder } from '../../shared/components/placeholder/placeholder';
+﻿import { Routes } from '@angular/router';
+import { HomePage } from './home-page/home-page';
 
 export const HOME_ROUTES: Routes = [
   {
     path: '',
-    component: Placeholder,
-    title: 'مدوین | فروشگاه اینترنتی پرده',
-    data: { heading: 'صفحه اصلی' },
+    component: HomePage,
+    title: 'خانه | MadWin',
   },
 ];

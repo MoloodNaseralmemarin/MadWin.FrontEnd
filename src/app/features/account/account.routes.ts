@@ -6,7 +6,7 @@ export const ACCOUNT_ROUTES: Routes = [
   {
     path: '',
     component: Placeholder,
-    title: 'حساب کاربری | مدوین',
+    title: 'حساب کاربری | ماد وین',
     data: { heading: 'حساب کاربری' },
   },
 ];

@@ -1,0 +1,136 @@
+﻿<section class="hero">
+  <div class="container hero__inner">
+    <div class="hero__content">
+      <p class="eyebrow">فروشگاه اینترنتی MadWin</p>
+      <h1>پرده و کالای خواب،<br />با انتخاب راحت‌تر</h1>
+      <p class="hero__lead">
+        مجموعه‌ای از پرده‌های آماده، پارچه و کالای خواب را ببینید و محصول مناسب خانه‌تان را انتخاب کنید.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" routerLink="/products">مشاهده محصولات</a>
+        <a class="btn btn--ghost" routerLink="/categories">دسته‌بندی‌ها</a>
+      </div>
+    </div>
+    <div class="hero__visual" aria-hidden="true">
+      <div class="hero-card">
+        <div class="hero-card__badge">جدیدترین انتخاب‌ها</div>
+        <div class="hero-card__title">خانه‌ای آرام‌تر با MadWin</div>
+        <div class="hero-card__lines">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (categories().length > 0) {
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">دسته‌بندی‌ها</p>
+          <h2>خرید بر اساس دسته‌بندی</h2>
+        </div>
+      </div>
+      <div class="categories">
+        @for (cat of categories(); track cat.id) {
+          <a class="category-card" [routerLink]="['/products']" [queryParams]="{ categoryId: cat.id }">
+            <span class="category-card__name">{{ cat.title }}</span>
+            <span class="category-card__arrow">←</span>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="section section--soft">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">فروشگاه</p>
+        <h2>محصولات</h2>
+      </div>
+      <a class="section__link" routerLink="/products">مشاهده همه</a>
+    </div>
+
+    @if (loading()) {
+      <div class="state">در حال بارگذاری محصولات...</div>
+    } @else if (featured().length === 0) {
+      <div class="state state--empty">
+        <p class="state__title">محصولی برای نمایش وجود ندارد</p>
+        <p class="state__text">وقتی محصولی اضافه شود، اینجا نمایش داده می‌شود.</p>
+      </div>
+    } @else {
+      <div class="products-grid">
+        @for (product of featured(); track product.id) {
+          <article class="product-card">
+            <a class="product-card__media" [routerLink]="detailLink(product)">
+              @if (imageUrl(product); as img) {
+                <img [src]="img" [alt]="product.title" loading="lazy" />
+              } @else {
+                <div class="product-card__placeholder">
+                  <span>بدون تصویر</span>
+                </div>
+              }
+              @if (hasDiscount(product)) {
+                <span class="badge">تخفیف</span>
+              }
+            </a>
+            <div class="product-card__body">
+              <p class="product-card__category">{{ product.categoryTitle || 'محصول' }}</p>
+              <h3 class="product-card__title">
+                <a [routerLink]="detailLink(product)">{{ product.title }}</a>
+              </h3>
+              <div class="product-card__price">
+                <span class="price-current">{{ finalPrice(product) | number }} تومان</span>
+                @if (hasDiscount(product)) {
+                  <span class="price-old">{{ product.price | number }}</span>
+                }
+              </div>
+              <a class="btn btn--small" [routerLink]="detailLink(product)">مشاهده جزئیات</a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+@if (hasDiscounted()) {
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">پیشنهاد ویژه</p>
+          <h2>محصولات تخفیف‌دار</h2>
+        </div>
+      </div>
+      <div class="products-grid">
+        @for (product of discounted(); track product.id) {
+          <article class="product-card">
+            <a class="product-card__media" [routerLink]="detailLink(product)">
+              @if (imageUrl(product); as img) {
+                <img [src]="img" [alt]="product.title" loading="lazy" />
+              } @else {
+                <div class="product-card__placeholder"><span>بدون تصویر</span></div>
+              }
+              <span class="badge">تخفیف</span>
+            </a>
+            <div class="product-card__body">
+              <p class="product-card__category">{{ product.categoryTitle || 'محصول' }}</p>
+              <h3 class="product-card__title">
+                <a [routerLink]="detailLink(product)">{{ product.title }}</a>
+              </h3>
+              <div class="product-card__price">
+                <span class="price-current">{{ finalPrice(product) | number }} تومان</span>
+                <span class="price-old">{{ product.price | number }}</span>
+              </div>
+              <a class="btn btn--small" [routerLink]="detailLink(product)">مشاهده جزئیات</a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}

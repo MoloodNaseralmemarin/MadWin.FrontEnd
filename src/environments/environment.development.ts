@@ -1,7 +1,7 @@
-// Development environment (used via fileReplacements in angular.json).
+﻿// Development environment (used via fileReplacements in angular.json).
 export const environment = {
   production: false,
   appName: 'MadWin',
-  /** Local MadWin.BackEnd API — adjust once the backend address is confirmed. */
-  apiBaseUrl: 'https://localhost:5001/api',
+  /** Local MadWin.BackEnd API. */
+  apiBaseUrl: 'http://localhost:5080/api',
 };

@@ -31,7 +31,7 @@ export const routes: Routes = [
         path: '**',
         loadComponent: () =>
           import('./shared/components/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'صفحه یافت نشد | مدوین',
+        title: 'صفحه یافت نشد | ماد وین',
         data: { heading: 'صفحه یافت نشد' },
       },
     ],

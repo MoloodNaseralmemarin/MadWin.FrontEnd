@@ -3,7 +3,7 @@
  */
 export const AppConstants = {
   /** Persian display name of the store. */
-  appName: 'مدوین',
+  appName: 'ماد وین',
   appNameEn: 'MadWin',
   /** Default locale used application-wide (see the LOCALE_ID provider). */
   defaultLocale: 'fa-IR',

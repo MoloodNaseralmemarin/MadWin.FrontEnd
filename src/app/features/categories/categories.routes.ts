@@ -6,7 +6,7 @@ export const CATEGORIES_ROUTES: Routes = [
   {
     path: '',
     component: Placeholder,
-    title: 'دسته‌بندی محصولات | مدوین',
+    title: 'دسته‌بندی محصولات | ماد وین',
     data: { heading: 'دسته‌بندی محصولات' },
   },
 ];

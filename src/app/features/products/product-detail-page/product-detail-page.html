@@ -1,0 +1,74 @@
+﻿<section class="page">
+  <div class="container">
+    <a class="back-link" routerLink="/products">← بازگشت به محصولات</a>
+
+    @if (loading()) {
+      <div class="state">در حال بارگذاری...</div>
+    } @else if (notFound() || !product()) {
+      <div class="state">این محصول پیدا نشد.</div>
+    } @else {
+      <div class="detail">
+        <div class="gallery">
+          <div class="gallery__main">
+            @if (activeImage(); as img) {
+              <img [src]="img" [alt]="product()!.title" />
+            } @else {
+              <div class="gallery__placeholder">بدون تصویر</div>
+            }
+          </div>
+          @if (images().length > 1) {
+            <div class="gallery__thumbs">
+              @for (img of images(); track img.src) {
+                <button type="button" class="thumb" [class.is-active]="img.src === activeImage()" (click)="selectImage(img.src)">
+                  <img [src]="img.src" [alt]="img.alt" loading="lazy" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="info">
+          <p class="eyebrow">{{ product()!.categoryTitle || 'محصول' }}</p>
+          <h1>{{ product()!.title }}</h1>
+          @if (product()!.brandTitle) {
+            <p class="meta">برند: <strong>{{ product()!.brandTitle }}</strong></p>
+          }
+
+          <div class="price-box">
+            <span class="price-current">{{ finalPrice(product()!) | number }} تومان</span>
+            @if (hasDiscount(product()!)) {
+              <span class="price-old">{{ product()!.price | number }}</span>
+            }
+          </div>
+
+          <div class="availability" [class.is-off]="!product()!.isAvailable">
+            {{ product()!.isAvailable ? 'موجود' : 'ناموجود' }}
+          </div>
+
+          @if (product()!.shortDescription) {
+            <p class="short-desc">{{ product()!.shortDescription }}</p>
+          }
+
+          @if (product()!.colors.length > 0) {
+            <div class="colors">
+              <p class="colors__label">رنگ‌ها</p>
+              <div class="colors__list">
+                @for (c of product()!.colors; track c.id) {
+                  <span class="color-dot" [style.background]="c.hexCode || '#ddd'" [title]="c.title"></span>
+                  <span class="color-name">{{ c.title }}</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (product()!.fullDescription) {
+            <div class="description">
+              <h2>توضیحات</h2>
+              <p>{{ product()!.fullDescription }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

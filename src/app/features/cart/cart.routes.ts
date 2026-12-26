@@ -6,7 +6,7 @@ export const CART_ROUTES: Routes = [
   {
     path: '',
     component: Placeholder,
-    title: 'سبد خرید | مدوین',
+    title: 'سبد خرید | ماد وین',
     data: { heading: 'سبد خرید' },
   },
 ];

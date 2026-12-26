@@ -1,12 +1,14 @@
-import { Routes } from '@angular/router';
-
-import { Placeholder } from '../../shared/components/placeholder/placeholder';
+﻿import { Routes } from '@angular/router';
 
 export const PRODUCTS_ROUTES: Routes = [
   {
     path: '',
-    component: Placeholder,
-    title: 'محصولات | مدوین',
-    data: { heading: 'محصولات' },
+    loadComponent: () => import('./products-page/products-page').then((m) => m.ProductsPage),
+    title: 'محصولات | MadWin',
+  },
+  {
+    path: ':slug',
+    loadComponent: () => import('./product-detail-page/product-detail-page').then((m) => m.ProductDetailPage),
+    title: 'جزئیات محصول | MadWin',
   },
 ];

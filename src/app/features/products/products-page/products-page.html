@@ -1,0 +1,39 @@
+﻿<section class="page">
+  <div class="container">
+    <div class="page__head">
+      <p class="eyebrow">فروشگاه</p>
+      <h1>محصولات</h1>
+      <p class="lead">محصول موردنظر خود را انتخاب کنید.</p>
+    </div>
+
+    @if (loading()) {
+      <div class="state">در حال بارگذاری محصولات...</div>
+    } @else if (products().length === 0) {
+      <div class="state">محصولی پیدا نشد.</div>
+    } @else {
+      <div class="products-grid">
+        @for (product of products(); track product.id) {
+          <article class="product-card">
+            <a class="product-card__media" [routerLink]="detailLink(product)">
+              @if (imageUrl(product); as img) {
+                <img [src]="img" [alt]="product.title" loading="lazy" />
+              } @else {
+                <div class="product-card__placeholder"><span>بدون تصویر</span></div>
+              }
+              @if (hasDiscount(product)) { <span class="badge">تخفیف</span> }
+            </a>
+            <div class="product-card__body">
+              <p class="product-card__category">{{ product.categoryTitle || 'محصول' }}</p>
+              <h3 class="product-card__title"><a [routerLink]="detailLink(product)">{{ product.title }}</a></h3>
+              <div class="product-card__price">
+                <span class="price-current">{{ finalPrice(product) | number }} تومان</span>
+                @if (hasDiscount(product)) { <span class="price-old">{{ product.price | number }}</span> }
+              </div>
+              <a class="btn btn--small" [routerLink]="detailLink(product)">مشاهده جزئیات</a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
