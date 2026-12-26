@@ -1,0 +1,93 @@
+
+> madwin-front-end@0.0.0 start
+> ng serve
+
+F:\16-MadWin\MadWin.FrontEnd\MadWin.FrontEnd\node_modules\rxjs\dist\cjs\internal\util\reportUnhandledError.js:13
+            throw err;
+            ^
+
+Error: Port 4200 is already in use. Use '--port' to specify a different port.
+    at createInUseError (F:\16-MadWin\MadWin.FrontEnd\MadWin.FrontEnd\node_modules\@angular\build\src\utils\check-port.js:51:12)
+    at Server.<anonymous> (F:\16-MadWin\MadWin.FrontEnd\MadWin.FrontEnd\node_modules\@angular\build\src\utils\check-port.js:68:24)
+    at Object.onceWrapper (node:events:631:12)
+    at Server.emit (node:events:509:20)
+    at emitErrorNT (node:net:2044:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v26.3.0
+EXIT=%ERRORLEVEL%
+
+> madwin-front-end@0.0.0 start
+> ng serve
+
+> Building...
+√ Building...
+Initial chunk files | Names         |  Raw size
+main.js             | main          | 114.86 kB | 
+styles.css          | styles        |  59.00 kB | 
+chunk-MWHY5BTM.js   | -             |  22.67 kB | 
+chunk-6JKSWAN4.js   | -             |   8.23 kB | 
+chunk-PVGG4AFG.js   | -             |   6.31 kB | 
+
+                    | Initial total | 211.08 kB
+
+Lazy chunk files    | Names         |  Raw size
+chunk-NNXKE6Y6.js   | home          |  48.38 kB | 
+chunk-TKH4LRSI.js   | register      |  32.38 kB | 
+chunk-3MMIKTTV.js   | products      |  32.32 kB | 
+chunk-JEJMVWRN.js   | cart          |  26.88 kB | 
+chunk-A3QJGRAS.js   | categories    |  22.73 kB | 
+chunk-BGE4LKCV.js   | login         |  21.72 kB | 
+chunk-VZSDK6DM.js   | -             |  15.91 kB | 
+chunk-SCU2R7F6.js   | not-found     |   6.37 kB | 
+
+Application bundle generation complete. [9.489 seconds] - 2026-12-19T09:09:18.229Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names      |  Raw size
+main.js             | main       | 114.86 kB | 
+chunk-MWHY5BTM.js   | -          |  22.67 kB | 
+chunk-6JKSWAN4.js   | -          |   8.23 kB | 
+chunk-PVGG4AFG.js   | -          |   6.31 kB | 
+
+Lazy chunk files    | Names      |  Raw size
+chunk-NNXKE6Y6.js   | home       |  48.38 kB | 
+chunk-TKH4LRSI.js   | register   |  32.38 kB | 
+chunk-3MMIKTTV.js   | products   |  32.32 kB | 
+chunk-JEJMVWRN.js   | cart       |  26.88 kB | 
+chunk-A3QJGRAS.js   | categories |  22.73 kB | 
+chunk-BGE4LKCV.js   | login      |  21.72 kB | 
+chunk-VZSDK6DM.js   | -          |  15.91 kB | 
+chunk-SCU2R7F6.js   | not-found  |   6.37 kB | 
+
+Application bundle generation complete. [0.238 seconds] - 2026-12-19T09:15:33.717Z
+
+Page reload sent to client(s).
+> Changes detected. Rebuilding...
+√ Changes detected. Rebuilding...
+Initial chunk files | Names         |  Raw size
+main.js             | main          | 114.86 kB | 
+styles.css          | styles        |  59.00 kB | 
+chunk-MWHY5BTM.js   | -             |  22.67 kB | 
+chunk-6JKSWAN4.js   | -             |   8.23 kB | 
+chunk-PVGG4AFG.js   | -             |   6.31 kB | 
+
+                    | Initial total | 211.08 kB
+
+Lazy chunk files    | Names         |  Raw size
+chunk-NNXKE6Y6.js   | home          |  48.38 kB | 
+chunk-TKH4LRSI.js   | register      |  32.38 kB | 
+chunk-3MMIKTTV.js   | products      |  32.32 kB | 
+chunk-JEJMVWRN.js   | cart          |  26.88 kB | 
+chunk-A3QJGRAS.js   | categories    |  22.73 kB | 
+chunk-BGE4LKCV.js   | login         |  21.72 kB | 
+chunk-VZSDK6DM.js   | -             |  15.91 kB | 
+chunk-SCU2R7F6.js   | not-found     |   6.37 kB | 
+
+Application bundle generation complete. [0.107 seconds] - 2026-12-19T09:17:13.521Z
+

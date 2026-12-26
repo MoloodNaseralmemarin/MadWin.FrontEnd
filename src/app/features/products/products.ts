@@ -1,0 +1,306 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+
+import { Category, Product } from '../../core/models';
+import { CartService } from '../../core/services/cart.service';
+import { CatalogService } from '../../core/services/catalog.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
+import { toPersianDigits } from '../../shared/pipes/fa-price.pipe';
+
+/**
+ * Product listing page.
+ *
+ * Opens on the full catalogue and on `/products/:slug` renders the details
+ * of one product — name, blurb, price, sizing and related items — with an
+ * add-to-cart stepper.
+ */
+@Component({
+  selector: 'app-products',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, IconComponent, ProductCardComponent],
+  template: `
+    <section class="bg-white">
+      <div class="container-page py-8 md:py-12">
+        @if (product(); as selected) {
+          <!-- ============ Details view ============ -->
+          <a
+            routerLink="/products"
+            class="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 transition-colors hover:text-brand-700"
+          >
+            <app-icon name="chevron-right" [size]="15" />
+            بازگشت به فهرست محصولات
+          </a>
+
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <!-- Media -->
+            <div class="overflow-hidden rounded-3xl border border-ink-100 bg-ink-50 shadow-[var(--shadow-soft)]">
+              <img
+                [src]="selected.image"
+                [alt]="selected.name"
+                class="aspect-square w-full object-cover"
+                decoding="async"
+              />
+            </div>
+
+            <!-- Summary -->
+            <div class="flex flex-col gap-5">
+              <div class="flex flex-col gap-2">
+                @if (selected.badge) {
+                  <span
+                    class="w-fit rounded-full px-3 py-1 text-xs font-semibold text-white"
+                    [class]="selected.badge === 'تخفیف' ? 'bg-gold-500' : 'bg-brand-700'"
+                  >
+                    {{ selected.badge }}
+                  </span>
+                }
+                <h1 class="text-xl font-bold leading-relaxed text-ink-900 sm:text-2xl">
+                  {{ selected.name }}
+                </h1>
+                <p class="text-sm leading-relaxed text-ink-500">{{ selected.shortDescription }}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 num">
+                  سایز: {{ selected.size }} سانتی‌متر
+                </span>
+                @if (selected.inStock) {
+                  <span class="inline-flex items-center gap-1 rounded-lg bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
+                    <app-icon name="check" [size]="14" />
+                    موجود در انبار
+                  </span>
+                } @else {
+                  <span class="rounded-lg bg-danger/10 px-3 py-1.5 text-xs font-semibold text-danger">
+                    ناموجود
+                  </span>
+                }
+              </div>
+
+              <!-- Price -->
+              <div class="rounded-2xl border border-ink-100 bg-ink-50 p-5">
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span class="text-2xl font-bold text-brand-700 num">
+                    {{ priceOf(selected) }}
+                  </span>
+                  <span class="text-sm text-ink-500">تومان</span>
+                  @if (hasDiscount(selected)) {
+                    <span class="text-sm text-ink-400 line-through num">
+                      {{ originalPriceOf(selected) }}
+                    </span>
+                    <span class="rounded-md bg-gold-500/15 px-2 py-0.5 text-xs font-bold text-gold-600">
+                      {{ percentOf(selected) }}٪ تخفیف
+                    </span>
+                  }
+                </div>
+                <p class="mt-2 text-[11px] text-ink-400">
+                  قیمت برای یک عدد پرده با ابعاد انتخابی — شامل مالیات بر ارزش افزوده.
+                </p>
+              </div>
+
+              <!-- Quantity + add -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center rounded-xl border border-ink-200 bg-white">
+                  <button
+                    type="button"
+                    (click)="decrement()"
+                    [disabled]="quantity() <= 1"
+                    class="inline-flex h-12 w-12 items-center justify-center rounded-r-xl text-ink-600 transition-colors hover:bg-ink-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                    aria-label="کاهش تعداد"
+                  >
+                    <app-icon name="minus" [size]="18" />
+                  </button>
+                  <span
+                    class="inline-flex h-12 min-w-[3rem] items-center justify-center border-x border-ink-200 text-base font-bold text-ink-900 num"
+                    aria-live="polite"
+                  >
+                    {{ quantity() }}
+                  </span>
+                  <button
+                    type="button"
+                    (click)="increment()"
+                    class="inline-flex h-12 w-12 items-center justify-center rounded-l-xl text-ink-600 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                    aria-label="افزایش تعداد"
+                  >
+                    <app-icon name="plus" [size]="18" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="addToCart(selected)"
+                  [disabled]="!selected.inStock"
+                  class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300"
+                >
+                  <app-icon name="cart" [size]="18" />
+                  افزودن به سبد خرید
+                </button>
+              </div>
+
+              <!-- Reassurance -->
+              <ul class="grid grid-cols-1 gap-2.5 border-t border-ink-100 pt-5 sm:grid-cols-2">
+                @for (point of assurance; track point) {
+                  <li class="flex items-center gap-2 text-xs text-ink-600">
+                    <app-icon name="check" [size]="15" />
+                    {{ point }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <!-- Related products -->
+          @if (related().length) {
+            <div class="mt-12">
+              <h2 class="mb-5 text-lg font-bold text-ink-900">محصولات مشابه</h2>
+              <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                @for (item of related(); track item.id) {
+                  <app-product-card [product]="item" />
+                }
+              </div>
+            </div>
+          }
+        } @else {
+          <!-- ============ List view ============ -->
+          <div class="flex flex-col gap-2">
+            <h1 class="text-xl font-bold text-ink-900 sm:text-2xl">فهرست محصولات</h1>
+            <p class="text-sm text-ink-500">
+              {{ lineup().length }} محصول در {{ families.length }} دسته‌بندی
+            </p>
+          </div>
+
+          <!-- Family filters -->
+          <div class="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              (click)="activeFamily.set('all')"
+              class="rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              [class]="activeFamily() === 'all' ? 'bg-brand-700 text-white' : 'bg-white text-ink-600 ring-1 ring-ink-200 hover:ring-brand-300'"
+            >
+              همه
+            </button>
+            @for (family of families; track family.id) {
+              <button
+                type="button"
+                (click)="activeFamily.set(family.slug)"
+                class="rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                [class]="activeFamily() === family.slug ? 'bg-brand-700 text-white' : 'bg-white text-ink-600 ring-1 ring-ink-200 hover:ring-brand-300'"
+              >
+                {{ family.name }}
+              </button>
+            }
+          </div>
+
+          <!-- Grid -->
+          <div class="mt-6 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            @for (item of lineup(); track item.id) {
+              <app-product-card [product]="item" />
+            }
+          </div>
+        }
+      </div>
+    </section>
+  `,
+})
+export class ProductsPage implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly catalog = inject(CatalogService);
+  private readonly cartService = inject(CartService);
+
+  /** Categories that actually hold products, for the filter pills. */
+  protected readonly families: Category[] = this.catalog
+    .categories()
+    .filter((category) => this.catalog.byCategory(category.slug).length > 0)
+    .filter((category) =>
+      !this.catalog.categories().some((child) => child.parentId === category.id),
+    );
+
+  /** Active family filter (`all` = no filter). */
+  protected readonly activeFamily = signal<string>('all');
+
+  /** Selected quantity on the details view. */
+  protected readonly quantity = signal(1);
+
+  /** The product whose details are showing, if any. */
+  protected readonly product = signal<Product | undefined>(undefined);
+
+  /** Products currently shown in the grid, honouring the family filter. */
+  protected readonly lineup = computed(() => {
+    const family = this.activeFamily();
+    const all = this.catalog.products();
+    return family === 'all' ? all : this.catalog.byCategory(family);
+  });
+
+  /** Products related to the selected one, from the same family. */
+  protected readonly related = computed(() => {
+    const selected = this.product();
+    if (!selected) return [];
+    return this.catalog
+      .products()
+      .filter((p) => p.categoryId === selected.categoryId && p.id !== selected.id)
+      .slice(0, 4);
+  });
+
+  /** Reads the selected product's slug from the route on first paint. */
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params) => {
+      const slug = params.get('slug');
+      this.product.set(slug ? this.catalog.bySlug(slug) : undefined);
+      this.quantity.set(1);
+    });
+  }
+
+  /** Whether the given product has an active discount. */
+  hasDiscount(item: Product): boolean {
+    return item.discountedPrice !== undefined && item.discountedPrice < item.price;
+  }
+
+  /** Final price of the given product, formatted with Persian digits. */
+  priceOf(item: Product): string {
+    return toPersianDigits((item.discountedPrice ?? item.price).toLocaleString('en-US'));
+  }
+
+  /** Pre-discount price of the given product, formatted with Persian digits. */
+  originalPriceOf(item: Product): string {
+    return toPersianDigits(item.price.toLocaleString('en-US'));
+  }
+
+  /** Whole-percent saving of the given product, in Persian digits. */
+  percentOf(item: Product): string {
+    if (item.discountedPrice === undefined) return '۰';
+    const saved = item.price - item.discountedPrice;
+    return toPersianDigits(Math.round((saved / item.price) * 100));
+  }
+
+  /** Labels the quantity stepper up, starting at one. */
+  increment(): void {
+    this.quantity.update((value) => value + 1);
+  }
+
+  /** Labels the quantity stepper down, never below one. */
+  decrement(): void {
+    this.quantity.update((value) => Math.max(1, value - 1));
+  }
+
+  /** Adds the current quantity of a product to the session cart. */
+  addToCart(item: Product): void {
+    const unitPrice = item.discountedPrice ?? item.price;
+    for (let i = 0; i < this.quantity(); i++) {
+      this.cartService.add({
+        productId: item.id,
+        name: item.name,
+        unitPrice,
+        originalPrice: item.discountedPrice !== undefined ? item.price : undefined,
+        image: item.image,
+        size: item.size,
+      });
+    }
+  }
+
+  /** Service points shown under the details view. */
+  protected readonly assurance = [
+    'ارسال به سراسر کشور',
+    'پشتیبانی تلفنی پس از خرید',
+    'امکان سفارش در سایز دلخواه',
+    'ضمانت کیفیت محصول',
+  ] as const;
+}

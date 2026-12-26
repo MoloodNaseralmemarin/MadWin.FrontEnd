@@ -1,67 +1,57 @@
-# MadWin FrontEnd
+# MadWin Frontend
 
-Angular frontend for the MadWin online curtain store. This repository is
-**frontend only**.
+فروشگاه اینترنتی پرده‌ی مدوین — رابط کاربری و تجربه‌ی کاربر، ساخته شده با Angular و Tailwind CSS.
 
-## Status
+این ریپو فقط لایه‌ی نمایش است. داده‌ها در این مرحله از سرویس محلی (mock) خوانده می‌شوند و اتصال به API در فاز بعدی انجام می‌شود.
 
-Initial architecture — pages and features are implemented step by step. No
-e-commerce pages or business logic are included yet; every feature route
-renders the shared placeholder component until its page is built.
+## پیش‌نیازها
 
-## Tech stack
+- Node.js 20+ (توصیه‌شده: ۲۶)
+- npm 11+
 
-- Angular 22 — standalone components, lazy-loaded feature routes, zoneless
-  change detection
-- TypeScript in strict mode
-- Angular Router, Reactive Forms (`@angular/forms`)
-- SCSS with a simplified 7-1 architecture (`src/styles`)
-- Persian (`fa-IR`) locale, RTL layout
-- Vitest + jsdom unit tests
+## اجرا
 
-## Commands
-
-| Command           | Description                                             |
-| ----------------- | ------------------------------------------------------- |
-| `npm start`       | Dev server at http://localhost:4200                     |
-| `npm run build`   | Production build → `dist/madwin-front-end`              |
-| `npm run watch`   | Rebuild on change (development configuration)           |
-| `npm test`        | Unit tests (Vitest)                                     |
-
-## Structure
-
-```
-src/
-  app/
-    core/          # application-wide singletons
-      constants/   #   AppConstants
-      guards/      #   route guards (reserved)
-      interceptors/  # apiInterceptor (base URL), errorInterceptor
-      models/      #   ApiResponse, PageQuery/PageResult
-      services/    #   GlobalErrorHandler
-    shared/        # reusable, stateless building blocks
-      components/  #   Placeholder
-      directives/  #   (reserved)
-      models/      #   NavItem
-      pipes/       #   (reserved)
-    layouts/
-      main-layout/ # application shell (header/footer added later)
-    features/      # lazy-loaded route segments
-      home/ products/ categories/ cart/ account/
-    app.config.ts  # providers: router, HTTP, locale, error handling
-    app.routes.ts  # layout shell + lazy feature routes + wildcard
-  assets/          # images, icons, fonts — served from /assets
-  environments/    # environment.ts (prod) · environment.development.ts (dev)
-  styles/          # abstracts · base (tokens, reset, typography) · components · utilities
-  styles.scss      # global stylesheet entry
+```bash
+npm install
+npm start          # سرور توسعه روی http://localhost:4200
+npm run build      # build تولیدی
+npm test           # اجرای تست‌های واحد
 ```
 
-## Notes
+## معماری
 
-- **HTTP foundation:** keep API calls relative (`products`, `cart/…`);
-  `apiInterceptor` prefixes them with `environment.apiBaseUrl`. HTTP failures
-  pass through `errorInterceptor` into `GlobalErrorHandler`.
-- **Design tokens** in `src/styles/base/_tokens.scss` are placeholders until
-  the design phase finalizes colors, typography and spacing.
-- **Localization:** document language is `fa` / RTL; `LOCALE_ID` is `fa-IR`
-  with registered `fa` locale data (see `app.config.ts`).
+```
+src/app/
+  core/            لایه‌ی دامنه: مدل‌ها، سرویس‌ها، ثابت‌ها
+    models/        مدل‌های Product / Category / CartItem …
+    services/      CartService, CatalogService, MockDataService
+    util/          curtain-svg.ts — تولید تصاویر SVG محصول
+  shared/          کامپوننت‌های مشترک
+    components/    Header, Footer, ProductCard, CategoryCard,
+                   ProductSlider, ShoppingCart, Icon
+    pipes/         FaPricePipe — قالب‌بندی قیمت با ارقام فارسی
+  features/        صفحات (همگی lazy-load)
+    home/          صفحه‌ی اصلی: اسلایدر، دسته‌بندی، محصولات پرفروش، پیشنهادها
+    products/      فهرست و جزئیات محصول
+    categories/    دسته‌بندی محصولات
+    cart/          صفحه‌ی کامل سبد خرید
+    auth/          ورود و ثبت‌نام
+    not-found/     ۴۰۴
+  layouts/         چیدمان اصلی و چیدمان احراز هویت
+```
+
+## تصمیم‌های فنی
+
+- **Angular 22 با Standalone Components** — بدون NgModules، با ChangeDetection.OnPush.
+- **Tailwind CSS v4** — تم و توکن‌های طراحی در `src/styles.css` با `@theme`.
+- **آیکون‌ها** — گلیف‌های مورد نیاز از Lucide در `shared/components/icon/icon-paths.ts`
+  استخراج شده‌اند تا باندل سبک بماند (پکیج lucide نیاز نیست).
+- **فونت** — Vazirmatn (خانواده‌ی IRANSans) به‌صورت محلی در `assets/fonts` برای نمایش آفلاین.
+- **سبد خرید** — مبتنی بر Angular Signals و همگام با `localStorage` برای زنده ماندن بعد از بارگذاری مجدد.
+- **RTL** — چیدمان کامل راست‌به‌چپ با `dir="rtl"` و منطق منطبق.
+
+## اتصال به API (فاز بعدی)
+
+سرویس `CatalogService` تنها نقطه‌ی تماس داده است. برای اتصال کافی است بدنه‌ی
+متدهای آن را به فراخوانی‌های `HttpClient` تغییر دهید؛ کامپوننت‌ها نیازی به تغییر ندارند.
+`${environment.apiBaseUrl}` در `src/environments` آدرس پایه را نگه می‌دارد.
