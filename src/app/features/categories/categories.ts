@@ -73,7 +73,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
           <div class="mb-8 flex flex-col gap-2">
             <h1 class="text-2xl font-bold text-ink-900 sm:text-3xl">دسته‌بندی محصولات</h1>
             <p class="max-w-2xl text-sm leading-relaxed text-ink-500">
-              پرده‌های مدوین در چند خانواده‌ی اصلی — هرکدام برای کاربردی خاص طراحی شده‌اند.
+              پرده‌های مادوین در چند خانواده‌ی اصلی — هرکدام برای کاربردی خاص طراحی شده‌اند.
             </p>
           </div>
 

@@ -17,34 +17,34 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./features/home/home').then((m) => m.HomeComponent),
-        title: 'مدوین | فروشگاه اینترنتی پرده',
+        title: 'مادوین | فروشگاه اینترنتی پرده',
       },
       {
         path: 'products',
         loadComponent: () => import('./features/products/products').then((m) => m.ProductsPage),
-        title: 'محصولات | مدوین',
+        title: 'محصولات | مادوین',
       },
       {
         path: 'products/:slug',
         loadComponent: () => import('./features/products/products').then((m) => m.ProductsPage),
-        title: 'جزئیات محصول | مدوین',
+        title: 'جزئیات محصول | مادوین',
       },
       {
         path: 'categories',
         loadComponent: () =>
           import('./features/categories/categories').then((m) => m.CategoriesPage),
-        title: 'دسته‌بندی‌ها | مدوین',
+        title: 'دسته‌بندی‌ها | مادوین',
       },
       {
         path: 'categories/:slug',
         loadComponent: () =>
           import('./features/categories/categories').then((m) => m.CategoriesPage),
-        title: 'دسته‌بندی | مدوین',
+        title: 'دسته‌بندی | مادوین',
       },
       {
         path: 'cart',
         loadComponent: () => import('./features/cart/cart').then((m) => m.CartPage),
-        title: 'سبد خرید | مدوین',
+        title: 'سبد خرید | مادوین',
       },
       {
         path: 'auth',
@@ -53,12 +53,12 @@ export const routes: Routes = [
           {
             path: 'login',
             loadComponent: () => import('./features/auth/login').then((m) => m.LoginPage),
-            title: 'ورود | مدوین',
+            title: 'ورود | مادوین',
           },
           {
             path: 'register',
             loadComponent: () => import('./features/auth/register').then((m) => m.RegisterPage),
-            title: 'ثبت‌نام | مدوین',
+            title: 'ثبت‌نام | مادوین',
           },
         ],
       },
@@ -71,7 +71,7 @@ export const routes: Routes = [
         data: { heading: 'صفحه یافت نشد' },
 =======
           import('./features/not-found/not-found').then((m) => m.NotFoundPage),
-        title: 'صفحه یافت نشد | مدوین',
+        title: 'صفحه یافت نشد | مادوین',
 >>>>>>> f4e83cc3a36ca332222043f9519f8203bf2adb33
       },
     ],
