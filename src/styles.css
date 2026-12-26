@@ -90,10 +90,13 @@
 @layer base {
   html {
     direction: rtl;
+    font-size: 16px;
   }
 
   body {
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
     background-color: var(--color-ink-50);
     color: var(--color-ink-800);
     -webkit-font-smoothing: antialiased;
@@ -123,6 +126,20 @@
     max-width: 1220px;
     margin-inline: auto;
     padding-inline: 1rem;
+  }
+
+  /* Readability bump: keep small text at readable web sizes */
+  .text-xs {
+    font-size: 0.875rem !important; /* 14px */
+    line-height: 1.6 !important;
+  }
+  .text-\[11px\] {
+    font-size: 0.8125rem !important; /* 13px */
+    line-height: 1.6 !important;
+  }
+  .text-sm {
+    font-size: 0.9375rem !important; /* 15px */
+    line-height: 1.7 !important;
   }
   @media (min-width: 768px) {
     .container-page {

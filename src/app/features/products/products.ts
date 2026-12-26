@@ -99,29 +99,32 @@ import { toPersianDigits } from '../../shared/pipes/fa-price.pipe';
 
               <!-- Quantity + add -->
               <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center rounded-xl border border-ink-200 bg-white">
+                <div class="flex flex-col items-center overflow-hidden rounded-xl border border-ink-200 bg-white">
+                  <button
+                    type="button"
+                    (click)="increment()"
+                    class="inline-flex h-10 w-14 items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                    aria-label="افزایش تعداد"
+                  >
+                    <app-icon name="plus" [size]="18" />
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    inputmode="numeric"
+                    [value]="quantity()"
+                    (input)="setQuantity($any($event.target).value)"
+                    class="h-12 w-14 border-y border-ink-200 bg-white text-center text-base font-bold text-ink-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none num"
+                    aria-label="تعداد"
+                  />
                   <button
                     type="button"
                     (click)="decrement()"
                     [disabled]="quantity() <= 1"
-                    class="inline-flex h-12 w-12 items-center justify-center rounded-r-xl text-ink-600 transition-colors hover:bg-ink-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                    class="inline-flex h-10 w-14 items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
                     aria-label="کاهش تعداد"
                   >
                     <app-icon name="minus" [size]="18" />
-                  </button>
-                  <span
-                    class="inline-flex h-12 min-w-[3rem] items-center justify-center border-x border-ink-200 text-base font-bold text-ink-900 num"
-                    aria-live="polite"
-                  >
-                    {{ quantity() }}
-                  </span>
-                  <button
-                    type="button"
-                    (click)="increment()"
-                    class="inline-flex h-12 w-12 items-center justify-center rounded-l-xl text-ink-600 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-                    aria-label="افزایش تعداد"
-                  >
-                    <app-icon name="plus" [size]="18" />
                   </button>
                 </div>
 
@@ -279,6 +282,12 @@ export class ProductsPage implements OnInit {
   /** Labels the quantity stepper down, never below one. */
   decrement(): void {
     this.quantity.update((value) => Math.max(1, value - 1));
+  }
+
+  /** Sets quantity from manual input (minimum 1). */
+  setQuantity(raw: string): void {
+    const n = Number.parseInt(raw, 10);
+    this.quantity.set(Number.isFinite(n) && n >= 1 ? n : 1);
   }
 
   /** Adds the current quantity of a product to the session cart. */

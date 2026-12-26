@@ -61,11 +61,11 @@ export function productDetailLink(product: Pick<ProductListItem, 'id' | 'slug'>)
 
 /** Legacy product shape used by older components. */
 export interface Product {
-  id: number;
+  id: number | string;
   name: string;
   shortDescription: string;
   slug: string;
-  categoryId: number;
+  categoryId: number | string;
   image: string;
   price: number;
   discountedPrice?: number;

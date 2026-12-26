@@ -1,118 +1,130 @@
-import { Injectable, inject } from '@angular/core';
+﻿import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 
-import { Category, Product } from '../models';
+import { environment } from '../../../environments/environment';
+import { Category, CategoryMenuItem, Product, ProductListItem, PromoBanner, Slide, productImageUrl } from '../models';
 import { MockDataService } from './mock-data.service';
 
-/**
- * Catalog facade.
- *
- * Today this reads from the in-app mock data; the moment the MadWin.BackEnd
- * product endpoint is ready, only the bodies of these methods change to
- * HttpClient calls. Components subscribe through this service and never need
- * to know where the data came from, which is what keeps the swap cheap.
- */
-@Injectable({ providedIn: 'root' })
-export class CatalogService {
-  private readonly mock = inject(MockDataService);
-
-  /** All categories, in display order. */
-  categories(): Category[] {
-    return this.mock.categories;
-  }
-
-  /**
-   * The full category tree: every root, each carrying its children. Navigation
-   * uses {@link menuTree}; this is for pages that list the catalogue itself.
-   */
-  categoryTree(): MenuNode[] {
-    const all = this.mock.categories;
-    const childrenOf = (parentId: number): MenuNode[] =>
-      all
-        .filter((category) => category.parentId === parentId)
-        .map((category) => ({ category, children: childrenOf(category.id) }));
-
-    return all
-      .filter((category) => category.parentId === undefined || category.parentId === null)
-      .map((category) => ({ category, children: childrenOf(category.id) }));
-  }
-
-  /**
-   * Categories shown in navigation: the same tree pruned to the groups the
-   * store flags as menu-visible (backend `IsShowMenu`). A hidden node's
-   * surviving children are hoisted into its place, so hiding a family never
-   * orphans its sub-categories. New leaves appended at any level appear here
-   * automatically — the menu never needs a structural change.
-   */
-  menuTree(): MenuNode[] {
-    return prune(this.categoryTree());
-  }
-
-  /** All products. */
-  products(): Product[] {
-    return this.mock.products;
-  }
-
-  /** Featured / best-selling products for the homepage strip. */
-  featured(): Product[] {
-    return this.mock.featured;
-  }
-
-  /** Discounted products, highest saving first. */
-  offers(): Product[] {
-    return [...this.mock.offers].sort((a, b) => saving(b) - saving(a));
-  }
-
-  /** One product by slug. */
-  bySlug(slug: string): Product | undefined {
-    return this.mock.findBySlug(slug);
-  }
-
-  /** products of a single category, including its sub-categories. */
-  byCategory(slug: string): Product[] {
-    const category = this.mock.categoryBySlug(slug);
-    return category ? this.mock.productsOf(category.id) : [];
-  }
-
-  /** The category a product belongs to, if any. */
-  categoryOf(product: Product): Category | undefined {
-    return this.mock.categories.find((category) => category.id === product.categoryId);
-  }
-
-  /** The hero slides. */
-  slides() {
-    return this.mock.slides;
-  }
-
-  /** The promo banners. */
-  banners() {
-    return this.mock.banners;
-  }
-}
-
-/** A category plus its children, used by navigation menus. */
 export interface MenuNode {
   category: Category;
   children: MenuNode[];
 }
 
-/**
- * Drops `showInMenu === false` nodes, hoisting their surviving children into
- * the removed node's slot so nothing is orphaned.
- */
+@Injectable({ providedIn: 'root' })
+export class CatalogService {
+  private readonly http = inject(HttpClient);
+  private readonly mock = inject(MockDataService);
+  private readonly baseUrl = environment.apiBaseUrl;
+
+  private readonly categoriesSignal = signal<Category[]>(this.mock.categories);
+  private readonly productsSignal = signal<Product[]>([]);
+  private loaded = false;
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    if (this.loaded) return;
+    this.loaded = true;
+
+    this.http.get<CategoryMenuItem[]>(`${this.baseUrl}/categories/menu`).subscribe({
+      next: (items) => {
+        if (items?.length) {
+          this.categoriesSignal.set(items.map((c, i) => this.mapCategory(c, i)));
+        }
+      },
+      error: (err) => console.error('Categories could not be loaded', err),
+    });
+
+    this.http.get<ProductListItem[]>(`${this.baseUrl}/products`).subscribe({
+      next: (items) => {
+        if (items) this.productsSignal.set(items.map((p, i) => this.mapProduct(p, i)));
+      },
+      error: (err) => {
+        console.error('Products could not be loaded', err);
+        // keep mock as fallback so page is not empty when API is off
+        this.productsSignal.set(this.mock.products);
+      },
+    });
+  }
+
+  private mapCategory(c: CategoryMenuItem, index: number): Category {
+    const accents = [
+      'from-brand-600 to-brand-800',
+      'from-gold-500 to-gold-600',
+      'from-emerald-500 to-brand-700',
+      'from-ink-600 to-ink-800',
+    ];
+    return {
+      id: c.id as any,
+      name: c.title,
+      slug: c.slug,
+      description: '',
+      image: `/assets/category-${(index % 4) + 1}.jpg`,
+      accent: accents[index % accents.length],
+      parentId: null,
+      showInMenu: true,
+    };
+  }
+
+  private mapProduct(p: ProductListItem, index: number): Product {
+    const img = productImageUrl(p.mainImageFileName, this.baseUrl) || '/assets/favicon.ico';
+    return {
+      id: p.id,
+      name: p.title,
+      shortDescription: p.categoryTitle || '',
+      slug: p.slug || p.id,
+      categoryId: (p as any).categoryId || p.categorySlug || '',
+      image: img,
+      price: p.price,
+      discountedPrice: p.discountedPrice ?? undefined,
+      size: '',
+      inStock: p.isAvailable,
+      badge: p.discountedPrice != null && p.discountedPrice < p.price ? 'تخفیف' : undefined,
+      popularity: index + 1,
+    };
+  }
+
+  categories(): Category[] { return this.categoriesSignal(); }
+  products(): Product[] { return this.productsSignal(); }
+  featured(): Product[] { return this.productsSignal().slice(0, 8); }
+  offers(): Product[] { return this.productsSignal().filter(p => p.discountedPrice != null && p.discountedPrice < p.price); }
+  slides(): Slide[] { return this.mock.slides; }
+  banners(): PromoBanner[] { return this.mock.banners; }
+
+  bySlug(slug: string): Product | undefined {
+    return this.productsSignal().find(p => p.slug === slug || String(p.id) === slug);
+  }
+
+  byCategory(slug: string): Product[] {
+    const all = this.productsSignal();
+    const cat = this.categoriesSignal().find(c => c.slug === slug);
+    if (!cat) return [];
+    return all.filter(p => p.categoryId === cat.id || (p as any).categorySlug === slug || String(p.categoryId) === String(cat.id));
+  }
+
+  categoryOf(product: Product): Category | undefined {
+    return this.categoriesSignal().find(c => c.id === product.categoryId);
+  }
+
+  categoryTree(): MenuNode[] {
+    const all = this.categoriesSignal();
+    const roots = all.filter(c => c.parentId == null);
+    return roots.map(c => ({ category: c, children: [] }));
+  }
+
+  menuTree(): MenuNode[] {
+    return prune(this.categoryTree());
+  }
+}
+
 function prune(nodes: MenuNode[]): MenuNode[] {
   const kept: MenuNode[] = [];
   for (const node of nodes) {
     const children = prune(node.children);
-    if (node.category.showInMenu === false) {
-      kept.push(...children);
-    } else {
-      kept.push({ category: node.category, children });
-    }
+    if (node.category.showInMenu === false) kept.push(...children);
+    else kept.push({ category: node.category, children });
   }
   return kept;
-}
-
-/** Saving, in Rials, of a discounted product. */
-function saving(product: Product): number {
-  return product.discountedPrice !== undefined ? product.price - product.discountedPrice : 0;
 }
