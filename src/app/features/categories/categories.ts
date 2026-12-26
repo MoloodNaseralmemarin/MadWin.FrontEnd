@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { Category, Product } from '../../core/models';
@@ -18,7 +18,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
     <section class="bg-white">
       <div class="container-page py-8 md:py-12">
         @if (category(); as active) {
-          <!-- ============ One family ============ -->
           <a
             routerLink="/categories"
             class="mb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 transition-colors hover:text-brand-700"
@@ -32,7 +31,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
             <p class="max-w-2xl text-sm leading-relaxed text-ink-500">{{ active.description }}</p>
           </header>
 
-          <!-- Sub-category chips -->
           @if (children().length) {
             <div class="mb-8">
               <h2 class="mb-3 text-xs font-bold text-ink-400">زیردسته‌ها</h2>
@@ -65,15 +63,14 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
                 <app-icon name="search" [size]="30" />
               </span>
               <h2 class="text-sm font-bold text-ink-900">محصولی در این دسته یافت نشد</h2>
-              <p class="text-xs text-ink-500">به زودی محصولات جدیدی به این دسته اضافه می‌شود.</p>
+              <p class="text-xs text-ink-500">به زودی محصولات جدید به این دسته اضافه می‌شوند.</p>
             </div>
           }
         } @else {
-          <!-- ============ All families ============ -->
           <div class="mb-8 flex flex-col gap-2">
             <h1 class="text-2xl font-bold text-ink-900 sm:text-3xl">دسته‌بندی محصولات</h1>
             <p class="max-w-2xl text-sm leading-relaxed text-ink-500">
-              پرده‌های مادوین در چند خانواده‌ی اصلی — هرکدام برای کاربردی خاص طراحی شده‌اند.
+              پرده‌های مادوین در چند خانواده‌ی اصلی — هرکدام برای کاربری خاص طراحی شده‌اند.
             </p>
           </div>
 
@@ -104,7 +101,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
                 <div class="flex flex-1 flex-col gap-4 p-5">
                   <p class="text-xs leading-relaxed text-ink-500">{{ entry.category.description }}</p>
 
-                  <!-- Sub-categories -->
                   @if (entry.children.length) {
                     <ul class="flex flex-wrap gap-2" role="list">
                       @for (child of entry.children; track child.id) {
@@ -120,7 +116,6 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
                     </ul>
                   }
 
-                  <!-- Preview of the first sizes -->
                   <ul class="flex flex-wrap gap-2" role="list">
                     @for (product of entry.preview; track product.id) {
                       <li class="rounded-lg bg-ink-50 px-2.5 py-1 text-[11px] font-medium text-ink-600 num">
@@ -149,19 +144,10 @@ export class CategoriesPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly catalog = inject(CatalogService);
 
-  /** All categories. */
   private readonly all = this.catalog.categories();
-
-  /** The category currently being browsed, if a slug is present. */
   protected readonly category = signal<Category | undefined>(undefined);
-
-  /** Products of the active category, including its sub-categories. */
   protected readonly group = signal<Product[]>([]);
-
-  /** Direct children of the active category. */
   protected readonly children = signal<Category[]>([]);
-
-  /** Family summaries for the overview grid, each with a size preview. */
   protected readonly families = signal(
     this.all
       .filter((category) => category.parentId === undefined || category.parentId === null)
@@ -173,16 +159,13 @@ export class CategoriesPage implements OnInit {
       })),
   );
 
-  /** Reads the category slug from the route on first paint. */
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug');
       const found = slug ? this.all.find((c) => c.slug === slug) : undefined;
       this.category.set(found);
       this.group.set(found ? this.catalog.byCategory(found.slug) : []);
-      this.children.set(
-        found ? this.all.filter((child) => child.parentId === found.id) : [],
-      );
+      this.children.set(found ? this.all.filter((child) => child.parentId === found.id) : []);
     });
   }
 }

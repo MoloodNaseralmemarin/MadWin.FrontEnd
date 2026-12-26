@@ -1,14 +1,8 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 
-/**
- * Application routes.
- *
- * Storefront pages share the MainLayout shell; the authentication pages use
- * the AuthLayout. Every feature page is lazy-loaded.
- */
 export const routes: Routes = [
   {
     path: '',
@@ -17,7 +11,7 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./features/home/home').then((m) => m.HomeComponent),
-        title: 'مادوین | فروشگاه اینترنتی پرده',
+        title: 'خانه | فروشگاه اینترنتی مادوین',
       },
       {
         path: 'products',
@@ -65,14 +59,8 @@ export const routes: Routes = [
       {
         path: '**',
         loadComponent: () =>
-<<<<<<< HEAD
-          import('./shared/components/placeholder/placeholder').then((m) => m.Placeholder),
-        title: 'صفحه یافت نشد | ماد وین',
-        data: { heading: 'صفحه یافت نشد' },
-=======
           import('./features/not-found/not-found').then((m) => m.NotFoundPage),
-        title: 'صفحه یافت نشد | مادوین',
->>>>>>> f4e83cc3a36ca332222043f9519f8203bf2adb33
+        title: 'صفحه پیدا نشد | مادوین',
       },
     ],
   },

@@ -2,7 +2,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CategoryMenuItem, ProductDetail, ProductListItem } from '../models/product.model';
+import { ProductDetail, ProductListItem } from '../models/product.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -26,3 +26,4 @@ export class ProductService {
     return this.http.get<ProductDetail>(`${this.baseUrl}/by-slug/${encodeURIComponent(slug)}`);
   }
 }
+

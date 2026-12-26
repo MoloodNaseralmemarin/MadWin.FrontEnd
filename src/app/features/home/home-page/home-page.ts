@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CategoryService } from '../../../core/services/category.service';
 import { ProductService } from '../../../core/services/product.service';
-import { CategoryMenuItem, ProductListItem, productDetailLink, productImageUrl } from '../../../core/models/product.model';
+import { CategoryMenuItem } from '../../../core/models/category.model';
+import { ProductListItem, productDetailLink, productImageUrl } from '../../../core/models/product.model';
 import { environment } from '../../../../environments/environment';
 
 @Component({
@@ -55,3 +56,4 @@ export class HomePage {
     return product.discountedPrice != null && product.discountedPrice < product.price;
   }
 }
+

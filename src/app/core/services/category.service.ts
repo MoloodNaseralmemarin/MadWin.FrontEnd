@@ -2,7 +2,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CategoryMenuItem } from '../models/product.model';
+import { CategoryMenuItem } from '../models/category.model';
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
@@ -13,3 +13,4 @@ export class CategoryService {
     return this.http.get<CategoryMenuItem[]>(`${this.baseUrl}/menu`);
   }
 }
+
