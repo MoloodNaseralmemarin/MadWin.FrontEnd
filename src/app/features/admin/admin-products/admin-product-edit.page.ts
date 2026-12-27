@@ -90,12 +90,12 @@ interface ProductDetail {
 
               <label class="block">
                 <span class="mb-1 block font-medium text-ink-700">قیمت (تومان)</span>
-                <input type="number" class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.price" name="price" min="0" required />
+                <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.price | faNum" (input)="form.price = toNum($any($event.target).value) ?? 0" name="price" required />
               </label>
 
               <label class="block">
                 <span class="mb-1 block font-medium text-ink-700">قیمت با تخفیف (اختیاری)</span>
-                <input type="number" class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.discountedPrice" name="discountedPrice" min="0" />
+                <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.discountedPrice === null ? '' : (form.discountedPrice | faNum)" (input)="form.discountedPrice = toNum($any($event.target).value)" name="discountedPrice" />
               </label>
 
               <label class="block">
@@ -106,7 +106,7 @@ interface ProductDetail {
 
               <label class="block">
                 <span class="mb-1 block font-medium text-ink-700">تعداد در هر واحد</span>
-                <input type="number" class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.unitSize" name="unitSize" min="1" />
+                <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.unitSize | faNum" (input)="form.unitSize = toNum($any($event.target).value) ?? 1" name="unitSize" />
                 <span class="mt-1 block text-[12px] text-ink-400">مثال: بسته ۱۰۰ عددی = 100</span>
               </label>
 
