@@ -22,3 +22,14 @@ export function toPersianDigits(input: string | number): string {
   const map = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
   return String(input).replace(/[0-9]/g, (digit) => map[Number(digit)]!);
 }
+
+@Pipe({
+  name: 'faNum',
+  standalone: true,
+})
+export class FaNumPipe implements PipeTransform {
+  transform(value: string | number | null | undefined): string {
+    if (value === null || value === undefined) return '';
+    return toPersianDigits(value);
+  }
+}

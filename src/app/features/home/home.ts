@@ -28,6 +28,7 @@ import { ProductSliderComponent } from '../../shared/components/product-slider/p
   ],
   template: `
     <!-- ====================== Hero slider ====================== -->
+    @if (slides.length) {
     <section class="bg-white" aria-label="اسلایدر تبلیغاتی">
       <div class="container-page py-6 md:py-10">
         <div class="relative overflow-hidden rounded-3xl bg-ink-900 shadow-[var(--shadow-lift)]">
@@ -105,6 +106,8 @@ import { ProductSliderComponent } from '../../shared/components/product-slider/p
       </div>
     </section>
 
+    }
+
     <!-- ====================== Categories ====================== -->
     <section aria-label="دسته‌بندی محصولات">
       <div class="container-page py-8 md:py-12">
@@ -126,7 +129,7 @@ import { ProductSliderComponent } from '../../shared/components/product-slider/p
 
         <!-- Auto-fills 2 → 3 → 4 columns, so any category count stays balanced -->
         <ul
-          class="grid list-none grid-cols-2 gap-4 p-0 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"
+          class="grid list-none grid-cols-2 gap-2 p-0 md:grid-cols-3 lg:grid-cols-4"
           role="list"
         >
           @for (category of categories; track category.id) {
@@ -181,6 +184,7 @@ import { ProductSliderComponent } from '../../shared/components/product-slider/p
         </div>
 
         <!-- Promo banners -->
+        @if (banners.length) {
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           @for (banner of banners; track banner.id) {
             <a
@@ -207,6 +211,7 @@ import { ProductSliderComponent } from '../../shared/components/product-slider/p
             </a>
           }
         </div>
+        }
 
         <!-- Discounted products -->
         <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
@@ -239,24 +244,17 @@ export class HomeComponent implements OnInit, OnDestroy {
   private readonly catalog = inject(CatalogService);
 
   /** Hero slides. */
-  protected readonly slides = this.catalog.slides();
-  /**
-   * Category tiles — the shop-able families (nodes whose subtree holds
-   * products), so new categories appear here automatically.
-   */
-  protected readonly categories: Category[] = this.catalog
-    .categories()
-    .filter((category) => this.catalog.byCategory(category.slug).length > 0)
-    .filter(
-      (category) =>
-        !this.catalog.categories().some((child) => child.parentId === category.id),
-    );
+  protected get slides() { return this.catalog.slides(); }
+  /** Category tiles from DB. */
+  protected get categories(): Category[] {
+    return this.catalog.categories();
+  }
   /** Featured products rail. */
-  protected readonly featured = this.catalog.featured();
+  protected get featured() { return this.catalog.featured(); }
   /** Promo banners. */
-  protected readonly banners = this.catalog.banners();
+  protected get banners() { return this.catalog.banners(); }
   /** Discounted products grid. */
-  protected readonly offers = this.catalog.offers();
+  protected get offers() { return this.catalog.offers(); }
 
   /** Index of the slide currently in view. */
   protected readonly current = signal(0);

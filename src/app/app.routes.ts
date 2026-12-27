@@ -1,4 +1,4 @@
-﻿import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
@@ -55,6 +55,16 @@ export const routes: Routes = [
             title: 'ثبت‌نام | مادوین',
           },
         ],
+      },
+      {
+        path: 'admin/products/:id/edit',
+        loadComponent: () => import('./features/admin/admin-products/admin-product-edit.page').then((m) => m.AdminProductEditPage),
+        title: 'ویرایش محصول | مادوین',
+      },
+      {
+        path: 'admin/products',
+        loadComponent: () => import('./features/admin/admin-products/admin-products.page').then((m) => m.AdminProductsPage),
+        title: 'مدیریت محصولات | مادوین',
       },
       {
         path: '**',

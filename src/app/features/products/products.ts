@@ -76,28 +76,36 @@ import { toPersianDigits } from '../../shared/pipes/fa-price.pipe';
                 }
               </div>
 
-              <!-- Price -->
+                            <!-- Price -->
               <div class="rounded-2xl border border-ink-100 bg-ink-50 p-5">
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span class="text-2xl font-bold text-brand-700 num">
-                    {{ priceOf(selected) }}
+                    {{ totalPriceOf(selected) }}
                   </span>
                   <span class="text-sm text-ink-500">تومان</span>
                   @if (hasDiscount(selected)) {
                     <span class="text-sm text-ink-400 line-through num">
-                      {{ originalPriceOf(selected) }}
+                      {{ totalOriginalPriceOf(selected) }}
                     </span>
                     <span class="rounded-md bg-gold-500/15 px-2 py-0.5 text-xs font-bold text-gold-600">
                       {{ percentOf(selected) }}٪ تخفیف
                     </span>
                   }
                 </div>
-                <p class="mt-2 text-[11px] text-ink-400">
-                  قیمت برای یک عدد پرده با ابعاد انتخابی — شامل مالیات بر ارزش افزوده.
+                <p class="mt-2 text-[11px] text-ink-500">
+                  قیمت هر {{ selected.unitName }}: <span class="num">{{ priceOf(selected) }}</span> تومان
+                  @if (quantity() > 1) {
+                    <span class="text-ink-400"> × {{ quantityFa() }} {{ selected.unitName }}</span>
+                  }
                 </p>
+                @if (selected.unitSize > 1) {
+                  <p class="mt-1 text-[11px] text-ink-400">
+                    معادل <span class="num">{{ totalPiecesFa(selected) }}</span> عدد
+                  </p>
+                }
               </div>
 
-              <!-- Quantity + add -->
+<!-- Quantity + add -->
               <div class="flex flex-wrap items-center gap-3">
                 <div class="flex flex-col items-center overflow-hidden rounded-xl border border-ink-200 bg-white">
                   <button
@@ -210,12 +218,9 @@ export class ProductsPage implements OnInit {
   private readonly cartService = inject(CartService);
 
   /** Categories that actually hold products, for the filter pills. */
-  protected readonly families: Category[] = this.catalog
-    .categories()
-    .filter((category) => this.catalog.byCategory(category.slug).length > 0)
-    .filter((category) =>
-      !this.catalog.categories().some((child) => child.parentId === category.id),
-    );
+  protected get families(): Category[] {
+    return this.catalog.categories();
+  }
 
   /** Active family filter (`all` = no filter). */
   protected readonly activeFamily = signal<string>('all');
@@ -223,8 +228,12 @@ export class ProductsPage implements OnInit {
   /** Selected quantity on the details view. */
   protected readonly quantity = signal(1);
 
+  private readonly slug = signal('');
   /** The product whose details are showing, if any. */
-  protected readonly product = signal<Product | undefined>(undefined);
+  protected readonly product = computed(() => {
+    const slug = this.slug();
+    return slug ? this.catalog.bySlug(slug) : undefined;
+  });
 
   /** Products currently shown in the grid, honouring the family filter. */
   protected readonly lineup = computed(() => {
@@ -246,8 +255,7 @@ export class ProductsPage implements OnInit {
   /** Reads the selected product's slug from the route on first paint. */
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
-      const slug = params.get('slug');
-      this.product.set(slug ? this.catalog.bySlug(slug) : undefined);
+      this.slug.set(params.get('slug') ?? '');
       this.quantity.set(1);
     });
   }
@@ -265,6 +273,24 @@ export class ProductsPage implements OnInit {
   /** Pre-discount price of the given product, formatted with Persian digits. */
   originalPriceOf(item: Product): string {
     return toPersianDigits(item.price.toLocaleString('en-US'));
+  }
+  /** Total price (unit * quantity), formatted with Persian digits. */
+  totalPriceOf(item: Product): string {
+    return toPersianDigits(((item.discountedPrice ?? item.price) * this.quantity()).toLocaleString('en-US'));
+  }
+
+  /** Total original price (unit * quantity), formatted with Persian digits. */
+  totalOriginalPriceOf(item: Product): string {
+    return toPersianDigits((item.price * this.quantity()).toLocaleString('en-US'));
+  }
+
+  /** Quantity in Persian digits. */
+  quantityFa(): string {
+    return toPersianDigits(this.quantity());
+  }
+  /** Total pieces (quantity * unitSize), formatted with Persian digits. */
+  totalPiecesFa(item: Product): string {
+    return toPersianDigits(this.quantity() * (item.unitSize || 1));
   }
 
   /** Whole-percent saving of the given product, in Persian digits. */

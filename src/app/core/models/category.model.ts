@@ -6,17 +6,17 @@ export interface CategoryMenuItem {
   id: string;
   title: string;
   slug: string;
-  displayOrder: number;
+  imageFileName?: string | null;
 }
 
-/** Legacy category shape used by older components. */
+/** Category shape used by UI components. */
 export interface Category {
-  id: number;
+  id: string | number;
   name: string;
   slug: string;
-  description: string;
+  description?: string;
   image: string;
-  accent: string;
+  accent?: string;
   parentId?: number | null;
   showInMenu?: boolean;
 }

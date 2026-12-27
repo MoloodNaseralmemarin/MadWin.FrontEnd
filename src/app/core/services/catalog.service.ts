@@ -1,9 +1,8 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 
 import { environment } from '../../../environments/environment';
 import { Category, CategoryMenuItem, Product, ProductListItem, PromoBanner, Slide, productImageUrl } from '../models';
-import { MockDataService } from './mock-data.service';
 
 export interface MenuNode {
   category: Category;
@@ -13,10 +12,9 @@ export interface MenuNode {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
-  private readonly mock = inject(MockDataService);
   private readonly baseUrl = environment.apiBaseUrl;
 
-  private readonly categoriesSignal = signal<Category[]>(this.mock.categories);
+  private readonly categoriesSignal = signal<Category[]>([]);
   private readonly productsSignal = signal<Product[]>([]);
   private loaded = false;
 
@@ -31,7 +29,9 @@ export class CatalogService {
     this.http.get<CategoryMenuItem[]>(`${this.baseUrl}/categories/menu`).subscribe({
       next: (items) => {
         if (items?.length) {
-          this.categoriesSignal.set(items.map((c, i) => this.mapCategory(c, i)));
+          this.categoriesSignal.set(items.map((c) => this.mapCategory(c)));
+        } else {
+          this.categoriesSignal.set([]);
         }
       },
       error: (err) => console.error('Categories could not be loaded', err),
@@ -39,30 +39,19 @@ export class CatalogService {
 
     this.http.get<ProductListItem[]>(`${this.baseUrl}/products`).subscribe({
       next: (items) => {
-        if (items) this.productsSignal.set(items.map((p, i) => this.mapProduct(p, i)));
+        this.productsSignal.set((items ?? []).map((p, i) => this.mapProduct(p, i)));
       },
-      error: (err) => {
-        console.error('Products could not be loaded', err);
-        // keep mock as fallback so page is not empty when API is off
-        this.productsSignal.set(this.mock.products);
-      },
+      error: (err) => console.error('Products could not be loaded', err),
     });
   }
 
-  private mapCategory(c: CategoryMenuItem, index: number): Category {
-    const accents = [
-      'from-brand-600 to-brand-800',
-      'from-gold-500 to-gold-600',
-      'from-emerald-500 to-brand-700',
-      'from-ink-600 to-ink-800',
-    ];
+  private mapCategory(c: CategoryMenuItem): Category {
     return {
-      id: c.id as any,
+      id: c.id,
       name: c.title,
       slug: c.slug,
       description: '',
-      image: `/assets/category-${(index % 4) + 1}.jpg`,
-      accent: accents[index % accents.length],
+      image: categoryImageUrl(c.imageFileName, this.baseUrl),
       parentId: null,
       showInMenu: true,
     };
@@ -79,6 +68,8 @@ export class CatalogService {
       image: img,
       price: p.price,
       discountedPrice: p.discountedPrice ?? undefined,
+      unitName: p.unitName || 'عدد',
+      unitSize: p.unitSize || 1,
       size: '',
       inStock: p.isAvailable,
       badge: p.discountedPrice != null && p.discountedPrice < p.price ? 'تخفیف' : undefined,
@@ -90,8 +81,8 @@ export class CatalogService {
   products(): Product[] { return this.productsSignal(); }
   featured(): Product[] { return this.productsSignal().slice(0, 8); }
   offers(): Product[] { return this.productsSignal().filter(p => p.discountedPrice != null && p.discountedPrice < p.price); }
-  slides(): Slide[] { return this.mock.slides; }
-  banners(): PromoBanner[] { return this.mock.banners; }
+  slides(): Slide[] { return []; }
+  banners(): PromoBanner[] { return []; }
 
   bySlug(slug: string): Product | undefined {
     return this.productsSignal().find(p => p.slug === slug || String(p.id) === slug);
@@ -101,11 +92,11 @@ export class CatalogService {
     const all = this.productsSignal();
     const cat = this.categoriesSignal().find(c => c.slug === slug);
     if (!cat) return [];
-    return all.filter(p => p.categoryId === cat.id || (p as any).categorySlug === slug || String(p.categoryId) === String(cat.id));
+    return all.filter(p => String(p.categoryId) === String(cat.id) || (p as any).categorySlug === slug || p.categoryId === cat.slug);
   }
 
   categoryOf(product: Product): Category | undefined {
-    return this.categoriesSignal().find(c => c.id === product.categoryId);
+    return this.categoriesSignal().find(c => String(c.id) === String(product.categoryId) || c.slug === product.categoryId);
   }
 
   categoryTree(): MenuNode[] {
@@ -127,4 +118,13 @@ function prune(nodes: MenuNode[]): MenuNode[] {
     else kept.push({ category: node.category, children });
   }
   return kept;
+}
+
+export function categoryImageUrl(fileName: string | null | undefined, baseUrl: string): string {
+  if (!fileName) return '/assets/favicon.ico';
+  if (/^https?:\/\//i.test(fileName)) return fileName;
+  const clean = fileName.replace(/^\/+/, '');
+  const origin = baseUrl.replace(/\/api\/?$/, '');
+  if (clean.startsWith('images/') || clean.startsWith('assets/')) return `${origin}/${clean}`;
+  return `${origin}/images/categories/${clean}`;
 }

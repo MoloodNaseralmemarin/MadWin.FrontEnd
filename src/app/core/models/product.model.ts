@@ -1,4 +1,4 @@
-﻿export interface ProductGallery {
+export interface ProductGallery {
   id: string;
   fileName: string;
   title: string | null;
@@ -19,6 +19,8 @@ export interface ProductListItem {
   slug: string | null;
   price: number;
   discountedPrice: number | null;
+  unitName: string;
+  unitSize: number;
   mainImageFileName: string | null;
   isAvailable: boolean;
   categoryTitle: string | null;
@@ -36,6 +38,8 @@ export interface ProductDetail {
   fullDescription: string | null;
   price: number;
   discountedPrice: number | null;
+  unitName: string;
+  unitSize: number;
   mainImageFileName: string | null;
   tags: string | null;
   isAvailable: boolean;
@@ -69,6 +73,8 @@ export interface Product {
   image: string;
   price: number;
   discountedPrice?: number;
+  unitName: string;
+  unitSize: number;
   size: string;
   inStock: boolean;
   badge?: string;
