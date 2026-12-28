@@ -15,6 +15,7 @@ export interface ProductColor {
 
 export interface ProductListItem {
   id: string;
+  productCode: string | null;
   title: string;
   slug: string | null;
   price: number;
@@ -32,6 +33,7 @@ export interface ProductListItem {
 
 export interface ProductDetail {
   id: string;
+  productCode: string | null;
   title: string;
   slug: string | null;
   shortDescription: string | null;

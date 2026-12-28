@@ -30,6 +30,9 @@
         <div class="info">
           <p class="eyebrow">{{ product()!.categoryTitle || 'محصول' }}</p>
           <h1>{{ product()!.title }}</h1>
+          @if (product()!.productCode) {
+            <p class="product-code">کد محصول: <span class="product-code__value">{{ product()!.productCode }}</span></p>
+          }
           @if (product()!.brandTitle) {
             <p class="meta">برند: <strong>{{ product()!.brandTitle }}</strong></p>
           }

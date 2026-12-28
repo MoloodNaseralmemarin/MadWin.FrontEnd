@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,6 +7,7 @@ import { FaNumPipe } from '../../../shared/pipes/fa-price.pipe';
 
 interface AdminProduct {
   id: string;
+  productCode: string | null;
   title: string;
   slug: string | null;
   price: number;
@@ -24,83 +25,8 @@ interface AdminProduct {
   imports: [DecimalPipe, RouterLink, FaNumPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display:block; font-size:14px;' },
-  template: `
-    <section class="mx-auto max-w-7xl px-4 py-8">
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="m-0 text-2xl font-bold text-ink-900">مدیریت محصولات</h1>
-          <p class="mt-1 text-ink-500">لیست محصولات ({{ products().length | faNum }} کالا)</p>
-        </div>
-        <a routerLink="/" class="rounded-lg border border-ink-200 px-3 py-2 text-ink-700 hover:bg-ink-50">بازگشت به فروشگاه</a>
-      </div>
-
-      @if (loading()) {
-        <div class="rounded-xl border border-ink-200 bg-white p-6 text-ink-500">در حال بارگذاری...</div>
-      } @else if (error()) {
-        <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">{{ error() }}</div>
-      } @else {
-        <div class="overflow-x-auto rounded-xl border border-ink-200 bg-white">
-          <table class="min-w-full border-collapse text-right" style="font-size:14px;">
-            <thead class="bg-ink-50 text-ink-700">
-              <tr>
-                <th class="px-3 py-3 font-semibold">#</th>
-                <th class="px-3 py-3 font-semibold">نام محصول</th>
-                <th class="px-3 py-3 font-semibold">دسته‌بندی</th>
-                <th class="px-3 py-3 font-semibold">قیمت</th>
-                <th class="px-3 py-3 font-semibold">واحد فروش</th>
-                <th class="px-3 py-3 font-semibold">وضعیت</th>
-                <th class="px-3 py-3 font-semibold">عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of pagedProducts(); track p.id; let i = $index) {
-                <tr class="border-t border-ink-100 align-middle transition-colors" [class.bg-amber-100]="p.id === highlightId()" [class.ring-1]="p.id === highlightId()" [class.ring-amber-300]="p.id === highlightId()" [attr.id]="'product-row-' + p.id">
-                  <td class="px-3 py-3 text-ink-500">{{ ((page() - 1) * pageSize + i + 1) | faNum }}</td>
-                  <td class="px-3 py-3 font-medium text-ink-900">{{ p.title }}</td>
-                  <td class="px-3 py-3 text-ink-600">{{ p.categoryTitle || '-' }}</td>
-                  <td class="px-3 py-3 text-ink-800">{{ p.price | number | faNum }} تومان</td>
-                  <td class="px-3 py-3 text-ink-700">{{ p.unitName || 'عدد' }} @if ((p.unitSize || 1) > 1) { <span class="text-ink-400">({{ p.unitSize | faNum }} عددی)</span> }</td>
-                  <td class="px-3 py-3">
-                    @if (p.isAvailable) {
-                      <span class="rounded-full bg-emerald-50 px-2 py-1 text-emerald-700">موجود</span>
-                    } @else {
-                      <span class="rounded-full bg-ink-100 px-2 py-1 text-ink-500">ناموجود</span>
-                    }
-                  </td>
-                  <td class="px-3 py-3">
-                    <a [routerLink]="['/admin/products', p.id, 'edit']" class="rounded-lg bg-brand-700 px-3 py-2 text-white hover:bg-brand-800">ویرایش</a>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="7" class="px-3 py-8 text-center text-ink-500">محصولی پیدا نشد.</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-ink-500">صفحه {{ page() | faNum }} از {{ totalPages() | faNum }}</div>
-          <div class="flex items-center gap-2">
-            <button type="button" (click)="prev()" [disabled]="page() === 1"
-              class="rounded-lg border border-ink-200 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-ink-50">قبلی</button>
-            @for (p of pages(); track p) {
-              <button type="button" (click)="goTo(p)"
-                class="min-w-10 rounded-lg border px-3 py-2"
-                [class.bg-brand-700]="p === page()"
-                [class.text-white]="p === page()"
-                [class.border-brand-700]="p === page()"
-                [class.border-ink-200]="p !== page()"
-                [class.hover:bg-ink-50]="p !== page()">{{ p | faNum }}</button>
-            }
-            <button type="button" (click)="next()" [disabled]="page() === totalPages()"
-              class="rounded-lg border border-ink-200 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-ink-50">بعدی</button>
-          </div>
-        </div>
-      }
-    </section>
-  `,
+  templateUrl: './admin-products.page.html',
+  styleUrl: './admin-products.page.css',
 })
 export class AdminProductsPage {
   private readonly http = inject(HttpClient);

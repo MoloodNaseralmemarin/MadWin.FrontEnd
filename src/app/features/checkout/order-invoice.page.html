@@ -35,15 +35,17 @@
         <div class="mt-5 overflow-x-auto">
           <table class="invoice-table">
             <colgroup>
-              <col style="width:56px" />
+              <col style="width:52px" />
+              <col style="width:120px" />
               <col />
-              <col style="width:90px" />
+              <col style="width:80px" />
+              <col style="width:140px" />
               <col style="width:150px" />
-              <col style="width:160px" />
             </colgroup>
             <thead>
               <tr>
                 <th class="text-center">ردیف</th>
+                <th class="text-center">کد کالا</th>
                 <th class="text-right">شرح کالا</th>
                 <th class="text-center">تعداد</th>
                 <th class="text-center">فی (تومان)</th>
@@ -54,6 +56,7 @@
               @for (item of order()!.items; track $index) {
                 <tr>
                   <td class="text-center text-ink-500">{{ ($index + 1) | faNum }}</td>
+                  <td class="text-center font-semibold text-red-600" dir="ltr">{{ item.productCode || '-' }}</td>
                   <td class="text-right text-ink-900">{{ item.productTitle }}</td>
                   <td class="text-center text-ink-700 num">{{ item.quantity | faNum }}</td>
                   <td class="text-center text-ink-700 num" dir="ltr">{{ item.unitPrice | faPrice }}</td>

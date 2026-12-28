@@ -10,6 +10,8 @@
 .eyebrow { margin: 0 0 10px; color: var(--color-primary); font-weight: 700; font-size: var(--font-size-sm); }
 h1 { margin: 0; font-size: 2rem; line-height: 1.4; }
 .meta { margin: 12px 0 0; color: var(--color-text-muted); }
+.product-code { margin: 10px 0 0; color: #555; font-size: 0.95rem; }
+.product-code__value { color: #d32f2f; font-weight: 700; direction: ltr; display: inline-block; }
 .price-box { display: flex; align-items: baseline; gap: 12px; margin-top: 24px; }
 .price-current { font-size: 1.6rem; font-weight: 700; }
 .price-old { color: #9aa0a6; text-decoration: line-through; }

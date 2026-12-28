@@ -5,7 +5,7 @@ import { DatePipe } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { FaNumPipe, FaPricePipe } from '../../shared/pipes/fa-price.pipe';
 
-interface OrderItemDto { productTitle: string; quantity: number; unitPrice: number; lineTotal: number; }
+interface OrderItemDto { productTitle: string; productCode?: string | null; quantity: number; unitPrice: number; lineTotal: number; }
 interface OrderDetailDto {
   id: string; orderNumber: string; createdAt: string; recipientName: string; recipientPhone: string; city: string; shippingAddress: string; note?: string | null;
   deliveryMethodName: string; subTotal: number; deliveryAmount: number; totalAmount: number; paymentStatus: string; status: string; items: OrderItemDto[];
