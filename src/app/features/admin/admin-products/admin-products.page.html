@@ -4,7 +4,10 @@
       <h1 class="m-0 text-2xl font-bold text-ink-900">مدیریت محصولات</h1>
       <p class="mt-1 text-ink-500">لیست محصولات ({{ products().length | faNum }} کالا)</p>
     </div>
-    <a routerLink="/" class="rounded-lg border border-ink-200 px-3 py-2 text-ink-700 hover:bg-ink-50">بازگشت به فروشگاه</a>
+    <div class="flex items-center gap-2">
+      <a routerLink="/admin/products/new" class="rounded-lg bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800">+ ثبت محصول جدید</a>
+      <a routerLink="/" class="rounded-lg border border-ink-200 px-3 py-2 text-ink-700 hover:bg-ink-50">بازگشت به فروشگاه</a>
+    </div>
   </div>
 
   @if (loading()) {

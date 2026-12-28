@@ -72,6 +72,11 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'admin/products/new',
+        loadComponent: () => import('./features/admin/admin-products/admin-product-create.page').then((m) => m.AdminProductCreatePage),
+        title: 'ثبت محصول جدید | مادوین',
+      },
+      {
         path: 'admin/products/:id/edit',
         loadComponent: () => import('./features/admin/admin-products/admin-product-edit.page').then((m) => m.AdminProductEditPage),
         title: 'ویرایش محصول | مادوین',

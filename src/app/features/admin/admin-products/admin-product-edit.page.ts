@@ -57,6 +57,9 @@ export class AdminProductEditPage {
   readonly saveError = signal<string | null>(null);
   readonly categoryTitle = signal<string | null>(null);
   readonly galleries = signal<GalleryItem[]>([]);
+  readonly uploadingMain = signal(false);
+  readonly uploadingGallery = signal(false);
+  readonly imageError = signal<string | null>(null);
 
   form: any = {
     categoryId: '',
@@ -125,6 +128,85 @@ export class AdminProductEditPage {
 
   selectGalleryImage(fileName: string): void {
     this.form.mainImageFileName = fileName;
+  }
+
+  clearMainImage(): void {
+    this.form.mainImageFileName = '';
+  }
+
+  uploadMainImage(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingMain.set(true);
+    this.imageError.set(null);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('folder', 'productMain');
+    this.http.post<{ fileName: string; url: string }>(`${this.baseUrl}/products/upload-image`, fd).subscribe({
+      next: (res) => {
+        this.form.mainImageFileName = res.fileName;
+        this.uploadingMain.set(false);
+        input.value = '';
+      },
+      error: (err) => {
+        this.imageError.set(err?.error?.detail || err?.error?.title || 'آپلود تصویر اصلی ناموفق بود.');
+        this.uploadingMain.set(false);
+        input.value = '';
+      },
+    });
+  }
+
+  uploadGalleryImage(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingGallery.set(true);
+    this.imageError.set(null);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('folder', 'productGalleries');
+    this.http.post<{ fileName: string; url: string }>(`${this.baseUrl}/products/upload-image`, fd).subscribe({
+      next: (res) => {
+        const body = {
+          fileName: res.fileName,
+          title: this.form.title || '',
+          alt: this.form.title || '',
+          displayOrder: this.galleries().length + 1,
+        };
+        this.http.post<GalleryItem>(`${this.baseUrl}/products/${this.id}/galleries`, body).subscribe({
+          next: (g) => {
+            this.galleries.set([...this.galleries(), g]);
+            this.uploadingGallery.set(false);
+            input.value = '';
+          },
+          error: (err) => {
+            this.imageError.set(err?.error?.detail || err?.error?.title || 'افزودن تصویر به گالری ناموفق بود.');
+            this.uploadingGallery.set(false);
+            input.value = '';
+          },
+        });
+      },
+      error: (err) => {
+        this.imageError.set(err?.error?.detail || err?.error?.title || 'آپلود تصویر گالری ناموفق بود.');
+        this.uploadingGallery.set(false);
+        input.value = '';
+      },
+    });
+  }
+
+  deleteGallery(g: GalleryItem, event?: Event): void {
+    event?.stopPropagation();
+    if (!confirm('این تصویر از گالری حذف شود؟')) return;
+    this.imageError.set(null);
+    this.http.delete(`${this.baseUrl}/products/${this.id}/galleries/${g.id}`).subscribe({
+      next: () => {
+        this.galleries.set(this.galleries().filter(x => x.id !== g.id));
+      },
+      error: (err) => {
+        this.imageError.set(err?.error?.detail || err?.error?.title || 'حذف تصویر گالری ناموفق بود.');
+      },
+    });
   }
 
   toNum(raw: string): number | null {

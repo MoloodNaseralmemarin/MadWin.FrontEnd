@@ -23,19 +23,46 @@
           }
         </div>
 
-        <h3 class="mb-2 mt-5 text-sm font-bold text-ink-900">گالری تصاویر</h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label class="inline-flex cursor-pointer items-center rounded-lg bg-brand-700 px-3 py-2 text-[13px] font-medium text-white hover:bg-brand-800" [class.opacity-60]="uploadingMain()">
+            {{ uploadingMain() ? 'در حال آپلود...' : 'تغییر تصویر اصلی' }}
+            <input type="file" accept="image/*" class="hidden" (change)="uploadMainImage($event)" [disabled]="uploadingMain()" />
+          </label>
+          @if (form.mainImageFileName) {
+            <button type="button" class="rounded-lg border border-red-200 px-3 py-2 text-[13px] text-red-700 hover:bg-red-50" (click)="clearMainImage()">حذف تصویر اصلی</button>
+          }
+        </div>
+        <p class="mt-2 text-[12px] text-ink-400">می‌توانید فایل تصویر را آپلود کنید یا از گالری زیر انتخاب کنید.</p>
+
+        @if (imageError()) {
+          <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-2 text-[13px] text-red-700">{{ imageError() }}</div>
+        }
+
+        <div class="mb-2 mt-5 flex items-center justify-between gap-2">
+          <h3 class="m-0 text-sm font-bold text-ink-900">گالری تصاویر</h3>
+          <label class="inline-flex cursor-pointer items-center rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-medium text-ink-700 hover:bg-ink-50" [class.opacity-60]="uploadingGallery()">
+            {{ uploadingGallery() ? 'در حال آپلود...' : '+ افزودن تصویر' }}
+            <input type="file" accept="image/*" class="hidden" (change)="uploadGalleryImage($event)" [disabled]="uploadingGallery()" />
+          </label>
+        </div>
+
         @if (galleries().length) {
           <div class="grid grid-cols-3 gap-2">
             @for (g of galleries(); track g.id) {
-              <button type="button" class="overflow-hidden rounded-lg border border-ink-200 bg-ink-50"
-                (click)="selectGalleryImage(g.fileName)" [title]="g.title || 'انتخاب تصویر'">
-                <img [src]="galleryUrl(g.fileName)" [alt]="g.alt || g.title || form.title" class="aspect-square w-full object-cover" />
-              </button>
+              <div class="group relative overflow-hidden rounded-lg border border-ink-200 bg-ink-50">
+                <button type="button" class="block w-full" (click)="selectGalleryImage(g.fileName)" [title]="g.title || 'انتخاب به عنوان تصویر اصلی'">
+                  <img [src]="galleryUrl(g.fileName)" [alt]="g.alt || g.title || form.title" class="aspect-square w-full object-cover" />
+                </button>
+                <button type="button" class="absolute left-1 top-1 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-red-700 shadow hover:bg-red-50" (click)="deleteGallery(g, $event)" title="حذف از گالری">حذف</button>
+                @if (form.mainImageFileName === g.fileName) {
+                  <span class="absolute bottom-1 right-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">اصلی</span>
+                }
+              </div>
             }
           </div>
-          <p class="mt-2 text-[12px] text-ink-400">با کلیک روی تصویر گالری، بعنوان تصویر اصلی انتخاب می‌شود.</p>
+          <p class="mt-2 text-[12px] text-ink-400">روی تصویر بزنید تا تصویر اصلی شود. با «حذف» از گالری برداشته می‌شود.</p>
         } @else {
-          <p class="text-[13px] text-ink-500">گالری تصویری ندارد.</p>
+          <p class="text-[13px] text-ink-500">گالری تصویری ندارد. با «+ افزودن تصویر» عکس اضافه کنید.</p>
         }
       </div>
 
@@ -81,7 +108,8 @@
 
           <label class="block md:col-span-2">
             <span class="mb-1 block font-medium text-ink-700">نام فایل تصویر اصلی</span>
-            <input class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.mainImageFileName" name="mainImageFileName" />
+            <input class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.mainImageFileName" name="mainImageFileName" dir="ltr" />
+            <span class="mt-1 block text-[12px] text-ink-400">با آپلود تصویر یا انتخاب از گالری به‌صورت خودکار پر می‌شود.</span>
           </label>
 
           <label class="block md:col-span-2">
