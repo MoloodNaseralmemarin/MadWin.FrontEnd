@@ -57,8 +57,8 @@
           </label>
 
           <label class="block">
-            <span class="mb-1 block font-medium text-red-600">کد محصول (یکتا)</span>
-            <input class="w-full rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-700" [(ngModel)]="form.productCode" name="productCode" dir="ltr" placeholder="مثلاً MW-1024" />
+            <span class="mb-1 block font-medium text-ink-700">کد محصول (یکتا)</span>
+            <input class="w-full rounded-lg border border-ink-200 px-3 py-2 text-ink-800" [(ngModel)]="form.productCode" name="productCode" dir="ltr" placeholder="مثلاً MW-1024" />
             <span class="mt-1 block text-[12px] text-ink-400">خالی بگذارید تا خودکار ساخته شود.</span>
           </label>
 
@@ -87,11 +87,6 @@
             <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.unitSize | faNum" (input)="form.unitSize = toNum($any($event.target).value) ?? 1" name="unitSize" />
           </label>
 
-          <label class="block md:col-span-2">
-            <span class="mb-1 block font-medium text-ink-700">نام فایل تصویر اصلی</span>
-            <input class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.mainImageFileName" name="mainImageFileName" dir="ltr" />
-            <span class="mt-1 block text-[12px] text-ink-400">با آپلود تصویر به‌صورت خودکار پر می‌شود.</span>
-          </label>
 
           <label class="block md:col-span-2">
             <span class="mb-1 block font-medium text-ink-700">توضیح کوتاه</span>
