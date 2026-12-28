@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, staffGuard } from './core/guards/auth.guard';
 
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
@@ -42,16 +43,19 @@ export const routes: Routes = [
       },
       {
         path: 'checkout',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/checkout/checkout.page').then((m) => m.CheckoutPage),
         title: 'تسویه حساب | مادوین',
       },
       {
         path: 'checkout/success',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/checkout/checkout-success.page').then((m) => m.CheckoutSuccessPage),
         title: 'ثبت سفارش | مادوین',
       },
       {
         path: 'orders/:id/invoice',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/checkout/order-invoice.page').then((m) => m.OrderInvoicePage),
         title: 'فاکتور سفارش | مادوین',
       },
@@ -72,17 +76,26 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'account',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/account/account.page').then((m) => m.AccountPage),
+        title: 'حساب کاربری | مادوین',
+      },
+      {
         path: 'admin/products/new',
+        canActivate: [staffGuard],
         loadComponent: () => import('./features/admin/admin-products/admin-product-create.page').then((m) => m.AdminProductCreatePage),
         title: 'ثبت محصول جدید | مادوین',
       },
       {
         path: 'admin/products/:id/edit',
+        canActivate: [staffGuard],
         loadComponent: () => import('./features/admin/admin-products/admin-product-edit.page').then((m) => m.AdminProductEditPage),
         title: 'ویرایش محصول | مادوین',
       },
       {
         path: 'admin/products',
+        canActivate: [staffGuard],
         loadComponent: () => import('./features/admin/admin-products/admin-products.page').then((m) => m.AdminProductsPage),
         title: 'مدیریت محصولات | مادوین',
       },

@@ -19,15 +19,18 @@ export class CartService {
     effect(() => this.persist(this.items()));
   }
 
-  add(input: CartItemInput): void {
+  add(input: CartItemInput, quantity = 1): void {
+    const qty = Math.max(1, Math.floor(quantity));
     this.items.update((lines) => {
       const existing = lines.find((line) => line.productId === input.productId);
       if (existing) {
         return lines.map((line) =>
-          line.productId === input.productId ? { ...line, quantity: line.quantity + 1 } : line,
+          line.productId === input.productId
+            ? { ...line, ...input, quantity: line.quantity + qty }
+            : line,
         );
       }
-      return [...lines, { ...input, quantity: 1 }];
+      return [...lines, { ...input, quantity: qty }];
     });
   }
 

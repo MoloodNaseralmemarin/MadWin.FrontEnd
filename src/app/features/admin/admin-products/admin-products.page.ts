@@ -49,7 +49,7 @@ export class AdminProductsPage {
   readonly pages = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
 
   constructor() {
-    this.http.get<AdminProduct[]>(`${this.baseUrl}/products`).subscribe({
+    this.http.get<AdminProduct[]>(`${this.baseUrl}/products/admin`).subscribe({
       next: (items) => {
         const list = items ?? [];
         this.products.set(list);
@@ -63,8 +63,11 @@ export class AdminProductsPage {
           }
         }
       },
-      error: () => {
-        this.error.set('خطا در دریافت محصولات. مطمئن شو API روی http://localhost:5080 اجراست.');
+      error: (err) => {
+        const msg = err?.status === 403
+          ? 'دسترسی ندارید. با حساب مدیر/اپراتور/انباردار وارد شوید.'
+          : 'خطا در دریافت محصولات. مطمئن شوید API اجراست و وارد حساب کاربری شده‌اید.';
+        this.error.set(msg);
         this.loading.set(false);
       },
     });
