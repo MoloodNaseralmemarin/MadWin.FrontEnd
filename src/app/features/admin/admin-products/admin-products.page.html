@@ -30,7 +30,7 @@
           @for (p of pagedProducts(); track p.id; let i = $index) {
             <tr class="border-t border-ink-100 align-middle transition-colors" [class.bg-amber-100]="p.id === highlightId()" [class.ring-1]="p.id === highlightId()" [class.ring-amber-300]="p.id === highlightId()" [attr.id]="'product-row-' + p.id">
               <td class="px-3 py-3 text-ink-500">{{ ((page() - 1) * pageSize + i + 1) | faNum }}</td>
-              <td class="px-3 py-3 font-semibold text-red-600" dir="ltr">{{ p.productCode || '-' }}</td>
+              <td class="px-3 py-3 font-semibold text-ink-800" dir="ltr">{{ p.productCode || '-' }}</td>
               <td class="px-3 py-3 font-medium text-ink-900">{{ p.title }}</td>
               <td class="px-3 py-3 text-ink-600">{{ p.categoryTitle || '-' }}</td>
               <td class="px-3 py-3 text-ink-800">{{ p.price | number | faNum }} تومان</td>
