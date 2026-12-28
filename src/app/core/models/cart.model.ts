@@ -9,6 +9,8 @@ export interface CartItem {
   originalPrice?: number;
   image: string;
   size: string;
+  unitName?: string;
+  unitSize?: number;
   quantity: number;
 }
 
@@ -19,4 +21,6 @@ export interface CartItemInput {
   originalPrice?: number;
   image: string;
   size: string;
+  unitName?: string;
+  unitSize?: number;
 }

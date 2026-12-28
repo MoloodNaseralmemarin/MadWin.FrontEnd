@@ -1,20 +1,24 @@
-import { HttpInterceptorFn } from '@angular/common/http';
-
+﻿import { HttpInterceptorFn } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
-/**
- * Prefixes relative request URLs with the configured backend base URL.
- *
- * Absolute URLs (http/https) and root-relative URLs (starting with `/`) are
- * passed through unchanged. Keep API calls relative (`products`, `cart/…`)
- * so the backend address stays a single configuration point.
- */
+const AUTH_KEY = 'madwin.auth';
+
 export const apiInterceptor: HttpInterceptorFn = (req, next) => {
   const { apiBaseUrl } = environment;
+  let url = req.url;
 
-  if (!apiBaseUrl || /^(https?:)?\/\//i.test(req.url) || req.url.startsWith('/')) {
-    return next(req);
+  if (apiBaseUrl && !/^(https?:)?\/\//i.test(url) && !url.startsWith('/')) {
+    url = `${apiBaseUrl}/${url.replace(/^\/+/, '')}`;
   }
 
-  return next(req.clone({ url: `${apiBaseUrl}/${req.url.replace(/^\/+/, '')}` }));
+  let headers = req.headers;
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.token) headers = headers.set('Authorization', `Bearer ${parsed.token}`);
+    }
+  } catch { /* ignore */ }
+
+  return next(req.clone({ url, headers }));
 };

@@ -106,6 +106,8 @@ export class ProductCardComponent {
       originalPrice: this.hasDiscount ? this.product.price : undefined,
       image: this.product.image,
       size: this.product.size,
+      unitName: this.product.unitName,
+      unitSize: this.product.unitSize,
     });
   }
 }

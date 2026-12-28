@@ -167,3 +167,9 @@
     display: inline-block;
   }
 }
+
+
+@media print {
+  app-header, app-footer, nav { display: none !important; }
+  body { background: white; }
+}

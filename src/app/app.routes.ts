@@ -41,6 +41,21 @@ export const routes: Routes = [
         title: 'سبد خرید | مادوین',
       },
       {
+        path: 'checkout',
+        loadComponent: () => import('./features/checkout/checkout.page').then((m) => m.CheckoutPage),
+        title: 'تسویه حساب | مادوین',
+      },
+      {
+        path: 'checkout/success',
+        loadComponent: () => import('./features/checkout/checkout-success.page').then((m) => m.CheckoutSuccessPage),
+        title: 'ثبت سفارش | مادوین',
+      },
+      {
+        path: 'orders/:id/invoice',
+        loadComponent: () => import('./features/checkout/order-invoice.page').then((m) => m.OrderInvoicePage),
+        title: 'فاکتور سفارش | مادوین',
+      },
+      {
         path: 'auth',
         component: AuthLayout,
         children: [
