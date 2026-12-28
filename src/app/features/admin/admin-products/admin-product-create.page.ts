@@ -46,6 +46,7 @@ export class AdminProductCreatePage {
     fullDescription: '',
     price: 0,
     discountedPrice: null,
+    unitPrice: null as number | null,
     unitName: 'عدد',
     unitSize: 1,
     slug: '',
@@ -123,6 +124,24 @@ export class AdminProductCreatePage {
     return Number.isFinite(n) ? n : null;
   }
 
+  onUnitPriceChange(raw: string): void {
+    this.form.unitPrice = this.toNum(raw);
+    this.recalcTotal();
+  }
+
+  onUnitSizeChange(raw: string): void {
+    this.form.unitSize = this.toNum(raw) ?? 1;
+    this.recalcTotal();
+  }
+
+  private recalcTotal(): void {
+    const unitPrice = Number(this.form.unitPrice);
+    const unitSize = Number(this.form.unitSize);
+    if (Number.isFinite(unitPrice) && unitPrice >= 0 && Number.isFinite(unitSize) && unitSize > 0) {
+      this.form.price = unitPrice * unitSize;
+    }
+  }
+
   save(): void {
     if (!this.form.categoryId) {
       this.saveError.set('دسته‌بندی را انتخاب کنید.');
@@ -134,12 +153,16 @@ export class AdminProductCreatePage {
     }
     this.saving.set(true);
     this.saveError.set(null);
+    const unitSize = Number(this.form.unitSize) || 1;
+    const unitPrice = this.form.unitPrice === '' || this.form.unitPrice === null ? null : Number(this.form.unitPrice);
+    const price = unitPrice !== null ? unitPrice * unitSize : Number(this.form.price);
     const body = {
       ...this.form,
       productCode: this.form.productCode || null,
       discountedPrice: this.form.discountedPrice === '' || this.form.discountedPrice === null ? null : Number(this.form.discountedPrice),
-      price: Number(this.form.price),
-      unitSize: Number(this.form.unitSize) || 1,
+      unitPrice,
+      price,
+      unitSize,
       slug: this.form.slug || null,
       mainImageFileName: this.form.mainImageFileName || null,
       shortDescription: this.form.shortDescription || null,

@@ -23,7 +23,8 @@
             <th class="px-3 py-3 font-semibold">کد محصول</th>
             <th class="px-3 py-3 font-semibold">نام محصول</th>
             <th class="px-3 py-3 font-semibold">دسته‌بندی</th>
-            <th class="px-3 py-3 font-semibold">قیمت</th>
+            <th class="px-3 py-3 font-semibold">قیمت واحد</th>
+            <th class="px-3 py-3 font-semibold">قیمت کل</th>
             <th class="px-3 py-3 font-semibold">واحد فروش</th>
             <th class="px-3 py-3 font-semibold">وضعیت</th>
             <th class="px-3 py-3 font-semibold">عملیات</th>
@@ -36,6 +37,7 @@
               <td class="px-3 py-3 font-semibold text-ink-800" dir="ltr">{{ p.productCode || '-' }}</td>
               <td class="px-3 py-3 font-medium text-ink-900">{{ p.title }}</td>
               <td class="px-3 py-3 text-ink-600">{{ p.categoryTitle || '-' }}</td>
+              <td class="px-3 py-3 text-ink-800">{{ (p.unitPrice ?? p.price) | number | faNum }} تومان</td>
               <td class="px-3 py-3 text-ink-800">{{ p.price | number | faNum }} تومان</td>
               <td class="px-3 py-3 text-ink-700">{{ p.unitName || 'عدد' }} @if ((p.unitSize || 1) > 1) { <span class="text-ink-400">({{ p.unitSize | faNum }} عددی)</span> }</td>
               <td class="px-3 py-3">
@@ -51,7 +53,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="8" class="px-3 py-8 text-center text-ink-500">محصولی پیدا نشد.</td>
+              <td colspan="9" class="px-3 py-8 text-center text-ink-500">محصولی پیدا نشد.</td>
             </tr>
           }
         </tbody>

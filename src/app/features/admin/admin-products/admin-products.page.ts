@@ -12,6 +12,7 @@ interface AdminProduct {
   slug: string | null;
   price: number;
   discountedPrice: number | null;
+  unitPrice?: number | null;
   unitName?: string;
   unitSize?: number;
   mainImageFileName: string | null;

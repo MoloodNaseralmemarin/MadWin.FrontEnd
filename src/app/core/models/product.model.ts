@@ -20,6 +20,7 @@ export interface ProductListItem {
   slug: string | null;
   price: number;
   discountedPrice: number | null;
+  unitPrice: number | null;
   unitName: string;
   unitSize: number;
   mainImageFileName: string | null;
@@ -40,6 +41,7 @@ export interface ProductDetail {
   fullDescription: string | null;
   price: number;
   discountedPrice: number | null;
+  unitPrice: number | null;
   unitName: string;
   unitSize: number;
   mainImageFileName: string | null;

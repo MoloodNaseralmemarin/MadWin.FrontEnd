@@ -22,6 +22,7 @@ interface ProductDetail {
   fullDescription: string | null;
   price: number;
   discountedPrice: number | null;
+  unitPrice: number | null;
   unitName: string;
   unitSize: number;
   mainImageFileName: string | null;
@@ -70,6 +71,7 @@ export class AdminProductEditPage {
     fullDescription: '',
     price: 0,
     discountedPrice: null,
+    unitPrice: null as number | null,
     unitName: 'عدد',
     unitSize: 1,
     slug: '',
@@ -93,6 +95,7 @@ export class AdminProductEditPage {
           fullDescription: p.fullDescription ?? '',
           price: p.price ?? 0,
           discountedPrice: p.discountedPrice,
+          unitPrice: p.unitPrice ?? (p.unitSize ? (p.price / p.unitSize) : p.price),
           unitName: p.unitName ?? 'عدد',
           unitSize: p.unitSize ?? 1,
           slug: p.slug ?? '',
@@ -216,6 +219,24 @@ export class AdminProductEditPage {
     return Number.isFinite(n) ? n : null;
   }
 
+  onUnitPriceChange(raw: string): void {
+    this.form.unitPrice = this.toNum(raw);
+    this.recalcTotal();
+  }
+
+  onUnitSizeChange(raw: string): void {
+    this.form.unitSize = this.toNum(raw) ?? 1;
+    this.recalcTotal();
+  }
+
+  private recalcTotal(): void {
+    const unitPrice = Number(this.form.unitPrice);
+    const unitSize = Number(this.form.unitSize);
+    if (Number.isFinite(unitPrice) && unitPrice >= 0 && Number.isFinite(unitSize) && unitSize > 0) {
+      this.form.price = unitPrice * unitSize;
+    }
+  }
+
   toNumStr(raw: string): string {
     const latin = String(raw ?? '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٬,]/g, '').trim();
     return latin.replace(/[^0-9.]/g, '');
@@ -225,12 +246,16 @@ export class AdminProductEditPage {
     this.saving.set(true);
     this.saved.set(false);
     this.saveError.set(null);
+    const unitSize = Number(this.form.unitSize) || 1;
+    const unitPrice = this.form.unitPrice === '' || this.form.unitPrice === null ? null : Number(this.form.unitPrice);
+    const price = unitPrice !== null ? unitPrice * unitSize : Number(this.form.price);
     const body = {
       ...this.form,
       productCode: this.form.productCode || null,
       discountedPrice: this.form.discountedPrice === '' || this.form.discountedPrice === null ? null : Number(this.form.discountedPrice),
-      price: Number(this.form.price),
-      unitSize: Number(this.form.unitSize) || 1,
+      unitPrice,
+      price,
+      unitSize,
       slug: this.form.slug || null,
       mainImageFileName: this.form.mainImageFileName || null,
       shortDescription: this.form.shortDescription || null,

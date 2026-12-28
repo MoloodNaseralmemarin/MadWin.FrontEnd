@@ -68,23 +68,31 @@
           </label>
 
           <label class="block">
-            <span class="mb-1 block font-medium text-ink-700">قیمت (تومان) <span class="text-red-600">*</span></span>
-            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.price | faNum" (input)="form.price = toNum($any($event.target).value) ?? 0" name="price" required />
-          </label>
-
-          <label class="block">
-            <span class="mb-1 block font-medium text-ink-700">قیمت با تخفیف (اختیاری)</span>
-            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.discountedPrice === null ? '' : (form.discountedPrice | faNum)" (input)="form.discountedPrice = toNum($any($event.target).value)" name="discountedPrice" />
-          </label>
-
-          <label class="block">
             <span class="mb-1 block font-medium text-ink-700">واحد فروش</span>
             <input class="w-full rounded-lg border border-ink-200 px-3 py-2" [(ngModel)]="form.unitName" name="unitName" placeholder="مثلاً بسته / عدد / کارتن" />
           </label>
 
           <label class="block">
             <span class="mb-1 block font-medium text-ink-700">تعداد در هر واحد</span>
-            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.unitSize | faNum" (input)="form.unitSize = toNum($any($event.target).value) ?? 1" name="unitSize" />
+            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.unitSize | faNum" (input)="onUnitSizeChange($any($event.target).value)" name="unitSize" />
+            <span class="mt-1 block text-[12px] text-ink-400">مثال: بسته ۱۰۰ عددی = 100</span>
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block font-medium text-ink-700">قیمت واحد (تومان) <span class="text-red-600">*</span></span>
+            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.unitPrice === null ? '' : (form.unitPrice | faNum)" (input)="onUnitPriceChange($any($event.target).value)" name="unitPrice" required />
+            <span class="mt-1 block text-[12px] text-ink-400">قیمت هر عدد/واحد.</span>
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block font-medium text-ink-700">قیمت کل (تومان)</span>
+            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 bg-ink-50 px-3 py-2" [value]="form.price | faNum" name="price" readonly />
+            <span class="mt-1 block text-[12px] text-ink-400">خودکار: قیمت واحد × تعداد در هر واحد.</span>
+          </label>
+
+          <label class="block md:col-span-2">
+            <span class="mb-1 block font-medium text-ink-700">قیمت کل با تخفیف (اختیاری)</span>
+            <input type="text" inputmode="numeric" class="w-full rounded-lg border border-ink-200 px-3 py-2" [value]="form.discountedPrice === null ? '' : (form.discountedPrice | faNum)" (input)="form.discountedPrice = toNum($any($event.target).value)" name="discountedPrice" />
           </label>
 
 
