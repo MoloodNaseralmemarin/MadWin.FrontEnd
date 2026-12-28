@@ -61,6 +61,7 @@ export class CatalogService {
     const img = productImageUrl(p.mainImageFileName, this.baseUrl) || '/assets/favicon.ico';
     return {
       id: p.id,
+      productCode: p.productCode ?? null,
       name: p.title,
       shortDescription: p.categoryTitle || '',
       slug: p.slug || p.id,
@@ -68,6 +69,7 @@ export class CatalogService {
       image: img,
       price: p.price,
       discountedPrice: p.discountedPrice ?? undefined,
+      unitPrice: p.unitPrice ?? (p.unitSize ? p.price / p.unitSize : p.price),
       unitName: p.unitName || 'عدد',
       unitSize: p.unitSize || 1,
       size: '',

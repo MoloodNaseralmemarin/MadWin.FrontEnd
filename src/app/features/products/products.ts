@@ -57,13 +57,13 @@ import { toPersianDigits } from '../../shared/pipes/fa-price.pipe';
                 <h1 class="text-xl font-bold leading-relaxed text-ink-900 sm:text-2xl">
                   {{ selected.name }}
                 </h1>
+                @if (selected.productCode) {
+                  <p class="text-sm text-ink-500">کد محصول: <span class="font-semibold text-ink-800" dir="ltr">{{ selected.productCode }}</span></p>
+                }
                 <p class="text-sm leading-relaxed text-ink-500">{{ selected.shortDescription }}</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 num">
-                  سایز: {{ selected.size }} سانتی‌متر
-                </span>
                 @if (selected.inStock) {
                   <span class="inline-flex items-center gap-1 rounded-lg bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
                     <app-icon name="check" [size]="14" />
@@ -78,74 +78,78 @@ import { toPersianDigits } from '../../shared/pipes/fa-price.pipe';
 
                             <!-- Price -->
               <div class="rounded-2xl border border-ink-100 bg-ink-50 p-5">
-                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span class="text-2xl font-bold text-brand-700 num">
-                    {{ totalPriceOf(selected) }}
-                  </span>
-                  <span class="text-sm text-ink-500">تومان</span>
-                  @if (hasDiscount(selected)) {
-                    <span class="text-sm text-ink-400 line-through num">
-                      {{ totalOriginalPriceOf(selected) }}
-                    </span>
-                    <span class="rounded-md bg-gold-500/15 px-2 py-0.5 text-xs font-bold text-gold-600">
-                      {{ percentOf(selected) }}٪ تخفیف
-                    </span>
-                  }
+                <div class="flex flex-wrap items-end gap-4">
+                  <div class="flex items-end gap-4">
+                    <div>
+                      <p class="text-xs font-medium text-ink-500">تعداد {{ selected.unitName || 'بسته' }}</p>
+                      <div class="mt-2 flex w-14 flex-col items-center overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+                        <button
+                          type="button"
+                          (click)="increment()"
+                          class="inline-flex h-10 w-full items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                          aria-label="افزایش تعداد"
+                        >
+                          <app-icon name="plus" [size]="18" />
+                        </button>
+                        <input
+                          type="number"
+                          min="1"
+                          inputmode="numeric"
+                          [value]="quantity()"
+                          (input)="setQuantity($any($event.target).value)"
+                          class="h-11 w-full border-y border-ink-200 bg-white text-center text-base font-bold text-ink-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none num"
+                          aria-label="تعداد"
+                        />
+                        <button
+                          type="button"
+                          (click)="decrement()"
+                          [disabled]="quantity() <= 1"
+                          class="inline-flex h-10 w-full items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                          aria-label="کاهش تعداد"
+                        >
+                          <app-icon name="minus" [size]="18" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="pb-2 min-w-[220px] text-sm text-ink-600">
+                      <div class="flex items-center justify-between gap-4">
+                        <span>قیمت هر واحد</span>
+                        <span class="num font-semibold text-ink-800">{{ unitPriceOf(selected) }} <span class="font-normal text-ink-500">تومان</span></span>
+                      </div>
+                      <div class="mt-1 flex items-center justify-between gap-4">
+                        <span>قیمت هر {{ selected.unitName || 'بسته' }}</span>
+                        <span class="num font-semibold text-ink-800">{{ priceOf(selected) }} <span class="font-normal text-ink-500">تومان</span></span>
+                      </div>
+                      <div class="my-2 border-t border-ink-200"></div>
+                      <div class="flex items-center justify-between gap-4 font-semibold text-success">
+                        <span>تعداد کل</span>
+                        <span class="num text-base font-bold">{{ totalPiecesFa(selected) }} <span class="text-sm font-medium">عدد</span></span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <p class="mt-2 text-[11px] text-ink-500">
-                  قیمت هر {{ selected.unitName }}: <span class="num">{{ priceOf(selected) }}</span> تومان
-                  @if (quantity() > 1) {
-                    <span class="text-ink-400"> × {{ quantityFa() }} {{ selected.unitName }}</span>
-                  }
-                </p>
-                @if (selected.unitSize > 1) {
-                  <p class="mt-1 text-[11px] text-ink-400">
-                    معادل <span class="num">{{ totalPiecesFa(selected) }}</span> عدد
+
+                <div class="mt-4 border-t border-ink-200/70 pt-3 text-left">
+                  <p class="text-base font-semibold text-ink-800">
+                    جمع کل: <span class="num text-2xl font-extrabold text-brand-700 sm:text-3xl">{{ totalPriceOf(selected) }}</span> <span class="font-normal text-ink-500">تومان</span>
                   </p>
-                }
-              </div>
-
-<!-- Quantity + add -->
-              <div class="flex flex-wrap items-center gap-3">
-                <div class="flex flex-col items-center overflow-hidden rounded-xl border border-ink-200 bg-white">
-                  <button
-                    type="button"
-                    (click)="increment()"
-                    class="inline-flex h-10 w-14 items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-                    aria-label="افزایش تعداد"
-                  >
-                    <app-icon name="plus" [size]="18" />
-                  </button>
-                  <input
-                    type="number"
-                    min="1"
-                    inputmode="numeric"
-                    [value]="quantity()"
-                    (input)="setQuantity($any($event.target).value)"
-                    class="h-12 w-14 border-y border-ink-200 bg-white text-center text-base font-bold text-ink-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none num"
-                    aria-label="تعداد"
-                  />
-                  <button
-                    type="button"
-                    (click)="decrement()"
-                    [disabled]="quantity() <= 1"
-                    class="inline-flex h-10 w-14 items-center justify-center text-ink-600 transition-colors hover:bg-ink-100 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-                    aria-label="کاهش تعداد"
-                  >
-                    <app-icon name="minus" [size]="18" />
-                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  (click)="addToCart(selected)"
-                  [disabled]="!selected.inStock"
-                  class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300"
-                >
-                  <app-icon name="cart" [size]="18" />
-                  افزودن به سبد خرید
-                </button>
               </div>
+
+              <button
+                type="button"
+                (click)="addToCart(selected)"
+                [disabled]="!selected.inStock"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition-all duration-200 hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-ink-300"
+              >
+                <app-icon name="cart" [size]="18" />
+                @if (quantity() > 1) {
+                  افزودن {{ quantityFa() }} {{ selected.unitName || 'بسته' }} به سبد خرید
+                } @else {
+                  افزودن به سبد خرید
+                }
+              </button>
 
               <!-- Reassurance -->
               <ul class="grid grid-cols-1 gap-2.5 border-t border-ink-100 pt-5 sm:grid-cols-2">
@@ -268,6 +272,13 @@ export class ProductsPage implements OnInit {
   /** Final price of the given product, formatted with Persian digits. */
   priceOf(item: Product): string {
     return toPersianDigits((item.discountedPrice ?? item.price).toLocaleString('en-US'));
+  }
+
+  /** Unit price (price per single piece), formatted with Persian digits. */
+  unitPriceOf(item: Product): string {
+    const total = item.discountedPrice ?? item.price;
+    const up = item.unitPrice ?? (item.unitSize > 0 ? total / item.unitSize : total);
+    return toPersianDigits(Math.round(up).toLocaleString('en-US'));
   }
 
   /** Pre-discount price of the given product, formatted with Persian digits. */

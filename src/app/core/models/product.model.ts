@@ -70,6 +70,7 @@ export function productDetailLink(product: Pick<ProductListItem, 'id' | 'slug'>)
 /** Legacy product shape used by older components. */
 export interface Product {
   id: number | string;
+  productCode?: string | null;
   name: string;
   shortDescription: string;
   slug: string;
@@ -77,6 +78,7 @@ export interface Product {
   image: string;
   price: number;
   discountedPrice?: number;
+  unitPrice?: number | null;
   unitName: string;
   unitSize: number;
   size: string;
